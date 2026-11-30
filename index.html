@@ -185,6 +185,9 @@ const EXCLUIR_DESMARCADOS_NA_TAXA = false;
 /* Meses do painel. Cada mês traz o ano (y) e as colunas da aba "Resumo público". Para incluir dezembro ou 2027:
    adicionar uma linha aqui, com k no formato "AAAA-MM", e as colunas/fórmulas correspondentes na planilha. */
 const MONTHS=[
+ /* Dezembro: montado a partir da lista de consultas já marcadas para dezembro (colunas S:U da aba "Resumo público"),
+    ou seja, os agendamentos feitos em novembro com consulta em dezembro. pre:true = sem colunas próprias na planilha. */
+ {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,pre:true},
  {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11},
  {k:"2026-10",y:2026,mo:9,label:"Outubro",mm:"10",days:31,ci:1,da:1,dc:3,ua:8,ul:10}
 ];
@@ -207,6 +210,7 @@ function parse(g){
  const cell=(r,c)=>(g[r-1]||[])[c]||"";
  const out={};
  MONTHS.forEach(M=>{
+  if(M.pre)return;
   const ind={};
   [[2,11],[47,55]].forEach(([a,b])=>{for(let r=a;r<=b;r++){const nm=cell(r,0);if(nm)ind[nm]=n(cell(r,M.ci))}});
   const dia=[];for(let r=14;r<=44;r++)dia.push({d:n(cell(r,0)),a:n(cell(r,M.da)),c:n(cell(r,M.dc))});
@@ -216,7 +220,15 @@ function parse(g){
   out[M.k]={ind,dia,un,aud,perfil,status}});
  R=[];
  for(let r=59;r<=g.length;r++){const mes=cell(r,0);if(!/^\d{4}-\d{2}$/.test(mes))continue;const og=cell(r,3);R.push({k:mes,unit:cell(r,1).trim(),fono:cell(r,2).trim(),raw:og.trim(),og:OG(og),st:ST(cell(r,4)),n:n(cell(r,5))})}
- DEZ=[];for(let r=2;r<=g.length;r++){const d=cell(r,18);if(/^\d{2}\/12\/\d{4}$/.test(d))DEZ.push({d,u:cell(r,19).trim(),f:cell(r,20).trim()})} return out}
+ DEZ=[];for(let r=2;r<=g.length;r++){const d=cell(r,18);if(/^\d{2}\/12\/\d{4}$/.test(d))DEZ.push({d,u:cell(r,19).trim(),f:cell(r,20).trim()})}
+ MONTHS.filter(M=>M.pre).forEach(M=>{
+  const L=DEZ.filter(x=>x.d.slice(3,5)===M.mm&&+x.d.slice(6)===M.y);
+  const base=MONTHS.find(x=>!x.pre&&out[x.k]),names=base?out[base.k].un.map(x=>x.nome):[];
+  L.forEach(x=>{if(x.u&&!names.includes(x.u))names.push(x.u)});
+  const dia=[];for(let d=1;d<=M.days;d++)dia.push({d,a:L.filter(x=>+x.d.slice(0,2)===d).length,c:0});
+  out[M.k]={ind:{agendamentos:L.length,aguardando:L.length},dia,un:names.map(nome=>({nome,a:L.filter(x=>x.u===nome).length,l:0})),aud:{},perfil:{},status:{}};
+  L.forEach(x=>R.push({k:M.k,unit:x.u,fono:x.f,raw:"",og:"nd",st:"pend",n:1}))});
+ return out}
 
 /* ---------- registros agregados (mês × unidade × fonoaudióloga × origem × status) ---------- */
 const ST=s=>{s=String(s||"").toLowerCase();return s.includes("compareceu")?"comp":/n-?show|no-show|faltou|falta/.test(s)?"falt":s.includes("desmarc")?"desm":"pend"};
@@ -343,7 +355,7 @@ const extra="";
 function curveData(k){
  const M=mo(k),now=new Date();let end;
  const start0=new Date(M.y,M.mo,1),inMonth=now.getFullYear()===M.y&&now.getMonth()===M.mo;
- if(inMonth)end=Math.min(M.days,now.getDate());else if(now<start0)end=0;else end=M.days;
+ if(M.pre)end=M.days;else if(inMonth)end=Math.min(M.days,now.getDate());else if(now<start0)end=0;else end=M.days;
  const start=range?Math.max(1,end-range+1):1;
  let a=0,c=0;
  return D[k].dia.filter(x=>x.d>=start&&x.d<=end).map(x=>({d:x.d,da:x.a,dc:x.c,a:(a+=x.a),c:(c+=x.c)}))}
@@ -460,7 +472,21 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!==MONTHS.reduce((a,b)=>b.mo>a.mo?b:a).k)return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`} function monthPage(k,u){
+ function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (já contam no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+function prePage(k,u){
+ const M=mo(k);
+ const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
+ const toRows=(m,nm)=>[...m.entries()].filter(([key,t])=>key&&t.ag>0).map(([key,t])=>({key,name:nm(key),v:t.ag,t}));
+ const byV=(a,b)=>b.v-a.v||a.name.localeCompare(b.name);
+ let h=chips(k);
+ h+=`<div class="card info"><h3>${M.label} ${M.y}: consultas já marcadas</h3><p class="mut">Este painel reúne os agendamentos feitos em novembro com consulta em ${M.label.toLowerCase()}, a partir da lista da aba "Resumo público" (colunas S:U). Todos aparecem como "aguardando" até a consulta acontecer. Canais, leads e qualidade de ${M.label.toLowerCase()} entram quando o mês tiver colunas próprias na planilha.</p></div>`;
+ h+=dezBanner(k,u);
+ h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
+ h+=`<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(toRows(gU,x=>x).sort(byV),"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(toRows(gF,x=>x==="__none__"?"Sem fonoaudióloga":x).sort(byV),"data-fono",fFono,"Sem agendamentos com este filtro.")}</div></div>`;
+ h+=`<div class="stitle">Evolução</div>`+curve(k,u);
+ return h}
+function monthPage(k,u){
+ if(mo(k).pre)return prePage(k,u);
  let h=chips(k);
  if(u)h+=unitBlock(k,u); h+=dezBanner(k,u);
  h+=`<div class="stitle">Indicadores principais</div>`+priCards(k);
