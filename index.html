@@ -227,7 +227,15 @@ function parse(g){
   L.forEach(x=>{if(x.u&&!names.includes(x.u))names.push(x.u)});
   const dia=[];for(let d=1;d<=M.days;d++)dia.push({d,a:L.filter(x=>+x.d.slice(0,2)===d).length,c:0});
   out[M.k]={ind:{agendamentos:L.length,aguardando:L.length},dia,un:names.map(nome=>({nome,a:L.filter(x=>x.u===nome).length,l:0})),aud:{},perfil:{},status:{}};
-  L.forEach(x=>R.push({k:M.k,unit:x.u,fono:x.f,raw:"",og:"nd",st:"pend",n:1}))});
+  /* Os agendamentos feitos em novembro com consulta em dezembro SAEM de novembro e ficam só em dezembro:
+     para cada um, desconta 1 do registro pendente correspondente (mês anterior, mesma unidade e fonoaudióloga)
+     e dos totais daquele mês. A origem vem junto para dezembro. */
+  const P=MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre),PD=P&&out[P.k];
+  L.forEach(x=>{
+   const src=P?R.find(r=>r.k===P.k&&r.st==="pend"&&r.n>0&&r.unit===x.u&&r.fono===x.f):null;
+   if(src){src.n--;const i=PD.ind;i.agendamentos=Math.max(0,(i.agendamentos||0)-1);i.aguardando=Math.max(0,(i.aguardando||0)-1);const uu=PD.un.find(z=>z.nome===x.u);if(uu)uu.a=Math.max(0,uu.a-1)}
+   R.push({k:M.k,unit:x.u,fono:x.f,raw:src?src.raw:"",og:src?src.og:"nd",st:"pend",n:1})});
+  R=R.filter(r=>r.n>0)});
  return out}
 
 /* ---------- registros agregados (mês × unidade × fonoaudióloga × origem × status) ---------- */
@@ -472,7 +480,7 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (já contam no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+ function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
 function prePage(k,u){
  const M=mo(k);
  const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
