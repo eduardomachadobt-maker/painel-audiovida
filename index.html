@@ -75,7 +75,54 @@ main{max-width:1180px;margin:0 auto;padding:16px;display:flex;flex-direction:col
 .rng{display:flex;gap:6px;flex-wrap:wrap}
 .rng button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:20px;font-size:13px;cursor:pointer;color:var(--mut);font-family:inherit}
 .rng button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.warn{background:#fff7e6}.dezb{background:#fff7e6;border:1px solid #f0d9a8;border-left:4px solid #e8a33d;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:#6b4e00}.dezb .it{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #f0d9a8;border-radius:999px;padding:3px 10px;font-size:12px;color:#5a4300}.dezb .it i{font-style:normal;font-weight:700}
+.warn{background:#fff7e6}
+/* ---------- agendamentos futuros ---------- */
+.fut{background:var(--card);border-radius:18px;box-shadow:0 2px 6px rgba(16,24,40,.08);border-top:6px solid var(--teal);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.fhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 12px}
+.fhead h2{margin:0;font-size:17px;letter-spacing:.08em;color:var(--navy);font-weight:700}
+.fhead .mut{max-width:640px}
+.fk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.fk .k{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.fk .kl{font-size:12px;text-transform:uppercase;letter-spacing:.03em;font-weight:600;color:var(--ink)}
+.fk b{font-size:2.1rem;font-weight:700;color:var(--c);line-height:1;font-variant-numeric:tabular-nums}
+.fk span{font-size:12.5px;color:var(--mut);line-height:1.4}
+.falert{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.falert.hot{background:#fdf1f0;border:1px solid #f3c7c4}
+.falert.ok{background:#ebf7f2;border:1px solid #c3e8d8;color:#0f6b4d}
+.falert h4{margin:0;font-size:14px;color:#9b2c25}
+.falert ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.falert li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ffil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;align-items:end;background:#f4f8fa;border-radius:12px;padding:12px}
+.ffil label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em;min-width:0}
+.ffil select,.ffil input{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%;min-width:0;text-transform:none;letter-spacing:0;font-weight:400}
+.ffil button{font:inherit;font-size:12.5px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;cursor:pointer;justify-self:start}
+.ffil button:hover{background:var(--navy);color:#fff}
+.ftab{width:100%;border-collapse:collapse;font-size:14px}
+.ftab th{text-align:left;padding:8px 10px;font-size:12px;color:var(--mut);font-weight:500;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ftab td{text-align:left;white-space:normal;padding:10px;vertical-align:middle;border-bottom:1px solid var(--line)}
+.ftab tr.wk td{background:#eef5f9;color:var(--navy);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:0}
+.ftab tr.wk td small{font-weight:400;color:var(--mut);margin-left:6px}
+.ftab tr.r td:first-child{border-left:4px solid transparent}
+.ftab tr.hi{background:#fff6f5}.ftab tr.hi td:first-child{border-left-color:var(--falt)}
+.ftab tr.md{background:#fffaf0}.ftab tr.md td:first-child{border-left-color:var(--desm)}
+.ftab tr.dn{color:var(--mut)}
+.ftab .dt b{display:block;font-variant-numeric:tabular-nums}.ftab .dt small{color:var(--mut);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.s-conf{background:#e3f5ee;color:#1e7d5f}.s-pend{background:#fff1d6;color:#8a5a00}.s-reag{background:#efedfb;color:#5440b8}.s-canc{background:#fdecec;color:#b3261e}.s-real{background:#e3f6f5;color:#127f79}.s-falt{background:#eef1f3;color:#5f6b73}
+.al{font-size:12.5px;font-weight:600}.al.hi{color:#b3261e}.al.md{color:#8a5a00}.al.ok{color:#1e7d5f}.al.mu{color:var(--mut);font-weight:500}
+.fempty{padding:18px;text-align:center;color:var(--mut);font-size:13.5px;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:680px){
+ .ftab thead{display:none}
+ .ftab,.ftab tbody,.ftab tr,.ftab td{display:block;width:100%}
+ .ftab tr.wk td{border-radius:8px;margin-top:10px}
+ .ftab tr.r{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:6px 12px}
+ .ftab tr.r td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+ .ftab tr.r td:before{content:attr(data-l);color:var(--mut);font-size:12px;text-align:left}
+ .ftab tr.r td:first-child{border-left:0}
+ .ftab tr.hi{border-left:5px solid var(--falt)}.ftab tr.md{border-left:5px solid var(--desm)}
+ .ftab .dt b{display:inline}
+}
 .warn h3{color:#6b4e00}
 .warn .mut{color:#6b4e00}
 .info{background:#eef6fb}
@@ -185,8 +232,8 @@ const EXCLUIR_DESMARCADOS_NA_TAXA = false;
 /* Meses do painel. Cada mês traz o ano (y) e as colunas da aba "Resumo público". Para incluir dezembro ou 2027:
    adicionar uma linha aqui, com k no formato "AAAA-MM", e as colunas/fórmulas correspondentes na planilha. */
 const MONTHS=[
- /* Dezembro: montado a partir da lista de consultas já marcadas para dezembro (colunas S:U da aba "Resumo público"),
-    ou seja, os agendamentos feitos em novembro com consulta em dezembro. pre:true = sem colunas próprias na planilha. */
+ /* Dezembro: pre:true = ainda sem colunas próprias na planilha. Mostra a agenda (bloco "fut_" da aba "Resumo público");
+    os agendamentos feitos em novembro com consulta em dezembro continuam contados em novembro. */
  {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,pre:true},
  {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11},
  {k:"2026-10",y:2026,mo:9,label:"Outubro",mm:"10",days:31,ci:1,da:1,dc:3,ua:8,ul:10}
@@ -196,7 +243,7 @@ const YEARS=[2026,2027];
 const monthsOf=y=>MONTHS.filter(m=>m.y===y);
 const defTab=y=>{const ms=monthsOf(y);return ms.length?ms.reduce((a,b)=>b.mo>a.mo?b:a).k:""};
 let year=YEARS.includes(new Date().getFullYear())?new Date().getFullYear():YEARS[0];
-let DEZ=[]; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
+let FUT=[], aFono="", aOrig="", aSt="", aDate="prox"; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
 const $=s=>document.querySelector(s);
 const n=v=>{v=parseFloat(String(v||"0").replace(",","."));return isNaN(v)?0:v};
 const pct=(a,b)=>b>0?Math.round(a/b*1000)/10:0;
@@ -220,22 +267,24 @@ function parse(g){
   out[M.k]={ind,dia,un,aud,perfil,status}});
  R=[];
  for(let r=59;r<=g.length;r++){const mes=cell(r,0);if(!/^\d{4}-\d{2}$/.test(mes))continue;const og=cell(r,3);R.push({k:mes,unit:cell(r,1).trim(),fono:cell(r,2).trim(),raw:og.trim(),og:OG(og),st:ST(cell(r,4)),n:n(cell(r,5))})}
- DEZ=[];for(let r=2;r<=g.length;r++){const d=cell(r,18);if(/^\d{2}\/12\/\d{4}$/.test(d))DEZ.push({d,u:cell(r,19).trim(),f:cell(r,20).trim()})}
+ /* Agendamentos futuros: bloco "fut_*" da aba "Resumo público" (colunas localizadas pelo cabeçalho).
+    Uma linha por agendamento das abas de leads listadas em fut_abas/fut_aba_mes:
+    mês em que o SDR marcou, data da consulta, unidade, fonoaudióloga, status (coluna G), status do lead e iniciais do paciente.
+    Reserva: se o bloco ainda não existir, usa a lista antiga S:U (sem mês de origem nem status). */
+ const H=g[0]||[],ix=nm=>H.indexOf(nm),fo=ix("fut_mes_origem");
+ FUT=[];
+ const push=(o,d,u,f,raw,p)=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d).trim());if(!m)return;FUT.push({o,d:m[0],dt:new Date(+m[3],m[2]-1,+m[1]),cm:m[3]+"-"+m[2],u:String(u).trim(),f:String(f).trim(),raw:String(raw).trim(),st:AST(raw),p:String(p||"").trim()})};
+ if(fo>=0){const fd=ix("fut_data"),fu=ix("fut_unidade"),ff=ix("fut_fono"),fs=ix("fut_status"),fp=ix("fut_paciente");
+  for(let r=2;r<=g.length;r++)push(cell(r,fo).trim(),cell(r,fd),cell(r,fu),cell(r,ff),cell(r,fs),fp>=0?cell(r,fp):"")}
+ else for(let r=2;r<=g.length;r++)push("",cell(r,18),cell(r,19),cell(r,20),"","");
+ /* Meses sem colunas próprias na planilha (pre:true). REGRA DE CONTABILIZAÇÃO: o agendamento conta como produtividade
+    do mês em que o SDR marcou (ex.: marcado em novembro para dezembro = novembro). Ele aparece na agenda futura do mês
+    da consulta, mas NÃO é somado de novo como agendamento/conversão desse mês. */
  MONTHS.filter(M=>M.pre).forEach(M=>{
-  const L=DEZ.filter(x=>x.d.slice(3,5)===M.mm&&+x.d.slice(6)===M.y);
   const base=MONTHS.find(x=>!x.pre&&out[x.k]),names=base?out[base.k].un.map(x=>x.nome):[];
-  L.forEach(x=>{if(x.u&&!names.includes(x.u))names.push(x.u)});
-  const dia=[];for(let d=1;d<=M.days;d++)dia.push({d,a:L.filter(x=>+x.d.slice(0,2)===d).length,c:0});
-  out[M.k]={ind:{agendamentos:L.length,aguardando:L.length},dia,un:names.map(nome=>({nome,a:L.filter(x=>x.u===nome).length,l:0})),aud:{},perfil:{},status:{}};
-  /* Os agendamentos feitos em novembro com consulta em dezembro SAEM de novembro e ficam só em dezembro:
-     para cada um, desconta 1 do registro pendente correspondente (mês anterior, mesma unidade e fonoaudióloga)
-     e dos totais daquele mês. A origem vem junto para dezembro. */
-  const P=MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre),PD=P&&out[P.k];
-  L.forEach(x=>{
-   const src=P?R.find(r=>r.k===P.k&&r.st==="pend"&&r.n>0&&r.unit===x.u&&r.fono===x.f):null;
-   if(src){src.n--;const i=PD.ind;i.agendamentos=Math.max(0,(i.agendamentos||0)-1);i.aguardando=Math.max(0,(i.aguardando||0)-1);const uu=PD.un.find(z=>z.nome===x.u);if(uu)uu.a=Math.max(0,uu.a-1)}
-   R.push({k:M.k,unit:x.u,fono:x.f,raw:src?src.raw:"",og:src?src.og:"nd",st:"pend",n:1})});
-  R=R.filter(r=>r.n>0)});
+  FUT.forEach(x=>{if(x.cm===M.k&&x.u&&!names.includes(x.u))names.push(x.u)});
+  const dia=[];for(let d=1;d<=M.days;d++)dia.push({d,a:0,c:0});
+  out[M.k]={ind:{},dia,un:names.map(nome=>({nome,a:0,l:0})),aud:{},perfil:{},status:{}}});
  return out}
 
 /* ---------- registros agregados (mês × unidade × fonoaudióloga × origem × status) ---------- */
@@ -480,24 +529,104 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+/* ---------- agendamentos futuros (agenda do SDR) ---------- */
+/* Status de confirmação a partir da coluna G das abas de leads. Sem informação de confirmação = "Aguardando confirmação". */
+function AST(s){s=String(s||"").toLowerCase();if(/desmarc|cancel/.test(s))return"canc";if(/reagend|remarc/.test(s))return"reag";if(/confirm/.test(s))return"conf";if(s.includes("compareceu"))return"real";if(/n-?show|no-show|faltou|falta/.test(s))return"falt";return"pend"}
+const SL={conf:"Confirmado",pend:"Aguardando confirmação",reag:"Solicitou reagendamento",canc:"Cancelado",real:"Compareceu",falt:"Faltou"};
+const MN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+const mlab=k=>{const p=String(k).split("-");if(p.length<2)return"Não informado";const s=MN[+p[1]-1]||"";return s.charAt(0).toUpperCase()+s.slice(1)+"/"+p[0]};
+const mname=k=>{const p=String(k).split("-");return MN[+p[1]-1]||""};
+const dm=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+/* "Hoje" do painel. Para conferir os alertas em outra data: ?hoje=AAAA-MM-DD no endereço. */
+function TODAY(){const q=new URLSearchParams(location.search).get("hoje"),m=q&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(q);const d=m?new Date(+m[1],m[2]-1,+m[3]):new Date();d.setHours(0,0,0,0);return d}
+const daysTo=(r,T)=>Math.round((r.dt-T)/864e5);
+const ativo=st=>st==="pend"||st==="conf"||st==="reag";
+/* Alerta operacional (só lembrete: nada é enviado ao paciente). lvl 0 = prioritário, 1 = atenção, 2 = pendência. */
+function alertOf(r,d){
+ if(!ativo(r.st))return null;
+ const c=r.st==="conf";
+ if(d<0)return {c:"md",t:"Consulta já passou: lançar o resultado na planilha",lvl:2};
+ if(r.st==="reag")return {c:"md",t:"Paciente pediu reagendamento: combinar nova data",lvl:1};
+ if(d===0)return c?{c:"ok",t:"Hoje · confirmada"}:{c:"hi",t:"Hoje · confirmar presença",lvl:0};
+ if(d===1)return c?{c:"ok",t:"Amanhã · confirmada"}:{c:"hi",t:"Amanhã · confirmação prioritária",lvl:0};
+ if(d===2)return c?{c:"ok",t:"Em 48 h · confirmada"}:{c:"md",t:"Em 48 h · confirmar presença",lvl:1};
+ if(c)return {c:"ok",t:"Confirmada"};
+ return d<=7?{c:"mu",t:"Em "+d+" dias"}:null}
+/* Quem entra na agenda do mês k:
+   - consultas marcadas em um mês para acontecer num mês posterior, quando k é o mês da marcação OU o mês da consulta;
+   - consultas marcadas no próprio mês k que ainda vão acontecer (para os alertas de confirmação). */
+function agSet(k,T){return FUT.filter(r=>{const cross=!r.o||r.cm>r.o;if(cross)return r.o===k||r.cm===k;return r.o===k&&r.cm===k&&r.dt>=T})}
+function dateOk(r,d){
+ if(aDate.startsWith("dia:"))return iso(r.dt)===aDate.slice(4);
+ return aDate==="todas"?true:aDate==="hoje"?d===0:aDate==="amanha"?d===1:aDate==="48h"?d>=0&&d<=2:aDate==="7d"?d>=0&&d<=7:aDate==="passadas"?d<0:d>=0}
+function agenda(k){
+ const T=TODAY(),S=agSet(k,T),cur=iso(T).slice(0,7)===k;
+ if(!S.length&&!cur)return"";
+ const base=S.filter(r=>(!unit||r.u===unit)&&(!aFono||r.f===aFono)&&(!aOrig||r.o===aOrig));
+ const D_=r=>daysTo(r,T);
+ /* indicadores */
+ const cross=base.filter(r=>r.o&&r.cm>r.o);
+ const pairs=[...new Set(cross.map(r=>r.o+">"+r.cm))];
+ const subCross=pairs.length===1?`marcadas em ${mname(pairs[0].split(">")[0])} com consulta em ${mname(pairs[0].split(">")[1])}`:pairs.length?"marcadas num mês com consulta no mês seguinte":"nenhuma consulta marcada para o mês seguinte";
+ const nCanc=cross.filter(r=>r.st==="canc").length;
+ const kConf=base.filter(r=>r.st==="conf"&&D_(r)>=0).length;
+ const kPend=base.filter(r=>r.st==="pend"&&D_(r)>=0).length;
+ const k7=base.filter(r=>ativo(r.st)&&D_(r)>=0&&D_(r)<=7).length;
+ const K=(c,lab,v,sub,tip)=>`<div class="k" style="--c:${c}" data-tip="${tip}"><span class="kl">${lab}</span><b>${v}</b><span>${sub}</span></div>`;
+ const kpis=`<div class="fk">`+
+  K("var(--navy)","Agendadas para o mês seguinte",cross.length,subCross+(nCanc?` · ${nCanc} cancelada${nCanc>1?"s":""}`:""),TIP("Agendadas para o mês seguinte","Consultas marcadas pelo SDR em um mês para acontecer no mês seguinte.","Contam como produtividade do mês em que foram marcadas, e não do mês da consulta."))+
+  K("var(--comp)","Confirmadas",kConf,"consultas futuras com presença confirmada",TIP("Confirmadas","Coluna G da planilha marcada como “Confirmado”."))+
+  K("var(--desm)","Aguardando confirmação",kPend,"consultas futuras sem confirmação registrada",TIP("Aguardando confirmação","Consultas futuras sem informação de confirmação na planilha.","Nada é presumido: sem registro, a consulta fica como aguardando."))+
+  K("var(--teal)","Próximos 7 dias",k7,"consultas ativas de hoje até "+dm(new Date(T.getTime()+7*864e5)),TIP("Próximos 7 dias","Consultas de hoje até daqui a 7 dias, sem contar canceladas."))+
+  `</div>`;
+ /* alertas: o que o SDR precisa fazer */
+ const acts=base.map(r=>({r,d:D_(r),a:alertOf(r,D_(r))})).filter(x=>x.a&&x.a.lvl!==undefined).sort((x,y)=>x.a.lvl-y.a.lvl||x.d-y.d);
+ const who=r=>[r.p,r.u,r.f].filter(Boolean).map(esc).join(" · ");
+ const alerts=acts.length?`<div class="falert hot" role="status"><h4>⚠ ${acts.length} consulta${acts.length>1?"s":""} exige${acts.length>1?"m":""} ação do SDR</h4><ul>${acts.map(x=>`<li><span class="al ${x.a.c}">${esc(x.a.t)}</span><span>${WD[x.r.dt.getDay()]} ${dm(x.r.dt)} · ${who(x.r)}</span></li>`).join("")}</ul><span class="mut">Lembretes internos: o painel não envia mensagens aos pacientes. Depois de falar com o paciente, atualize a coluna G da aba de leads (Confirmado, Solicitou reagendamento, Desmarcou…).</span></div>`
+  :`<div class="falert ok" role="status">✓ Nenhuma consulta exige ação nas próximas 48 horas${unit||aFono||aOrig?" com estes filtros":""}.</div>`;
+ /* filtros */
+ const opt=(v,l,s)=>`<option value="${esc(v)}"${v===s?" selected":""}>${esc(l)}</option>`;
+ const units=[...new Set([...(D[k]?D[k].un.map(x=>x.nome):[]),...S.map(r=>r.u)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const fonos=[...new Set(S.map(r=>r.f).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const origs=[...new Set(S.map(r=>r.o))].sort();
+ const dsel=aDate.startsWith("dia:")?"":aDate;
+ const fil=`<div class="ffil">
+<label>Unidade<select data-af="unit">${opt("","Todas",unit)}${units.map(x=>opt(x,x,unit)).join("")}</select></label>
+<label>Fonoaudióloga<select data-af="fono">${opt("","Todas",aFono)}${fonos.map(x=>opt(x,x,aFono)).join("")}</select></label>
+<label>Data da consulta<select data-af="date">${opt("prox","A partir de hoje",dsel)}${opt("hoje","Hoje",dsel)}${opt("amanha","Amanhã",dsel)}${opt("48h","Próximas 48 horas",dsel)}${opt("7d","Próximos 7 dias",dsel)}${opt("passadas","Já passaram",dsel)}${opt("todas","Todas",dsel)}${aDate.startsWith("dia:")?opt("","Dia escolhido ao lado",""):""}</select></label>
+<label>Dia específico<input type="date" data-af="dia" value="${aDate.startsWith("dia:")?aDate.slice(4):""}"></label>
+<label>Status<select data-af="st">${opt("","Todos",aSt)}${["conf","pend","reag","canc"].map(s=>opt(s,SL[s],aSt)).join("")}${opt("done","Já aconteceu (compareceu ou faltou)",aSt)}</select></label>
+<label>Agendado em<select data-af="orig">${opt("","Todos os meses",aOrig)}${origs.map(o=>opt(o,mlab(o),aOrig)).join("")}</select></label>
+${unit||aFono||aOrig||aSt||aDate!=="prox"?`<button type="button" data-afclear="1">Limpar filtros</button>`:""}</div>`;
+ /* listagem por semana, em ordem crescente de data */
+ const L=base.filter(r=>dateOk(r,D_(r))&&(!aSt||(aSt==="done"?(r.st==="real"||r.st==="falt"):r.st===aSt))).sort((a,b)=>a.dt-b.dt||a.u.localeCompare(b.u));
+ const hasP=L.some(r=>r.p);
+ let body="",wk="";
+ L.forEach(r=>{
+  const ws=new Date(r.dt);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const key=iso(ws);
+  if(key!==wk){wk=key;const we=new Date(ws);we.setDate(we.getDate()+6);const inW=L.filter(x=>x.dt>=ws&&x.dt<=we),nA=inW.filter(x=>{const a=alertOf(x,D_(x));return a&&a.lvl!==undefined}).length;
+   body+=`<tr class="wk"><td colspan="${hasP?7:6}">Semana de ${dm(ws)} a ${dm(we)}<small>${inW.length} consulta${inW.length>1?"s":""}${nA?` · ${nA} exige${nA>1?"m":""} ação`:""}</small></td></tr>`}
+  const d=D_(r),a=alertOf(r,d),cls=a&&a.lvl===0?"hi":a&&a.lvl!==undefined?"md":ativo(r.st)?"":"dn";
+  body+=`<tr class="r ${cls}"><td class="dt" data-l="Data"><b>${dm(r.dt)}/${r.dt.getFullYear()}</b><small>${WD[r.dt.getDay()]}${d===0?" · hoje":d===1?" · amanhã":""}</small></td>${hasP?`<td data-l="Paciente">${r.p?esc(r.p):"—"}</td>`:""}<td data-l="Unidade">${esc(r.u||"—")}</td><td data-l="Fonoaudióloga">${esc(r.f||"—")}</td><td data-l="Agendado em">${esc(mlab(r.o))}</td><td data-l="Status"><span class="pill s-${r.st}" title="${esc(r.raw||"sem informação na planilha")}">${SL[r.st]}</span></td><td data-l="Alerta">${a?`<span class="al ${a.c}">${esc(a.t)}</span>`:`<span class="al mu">—</span>`}</td></tr>`});
+ const table=L.length?`<div class="tw"><table class="ftab"><thead><tr><th>Data da consulta</th>${hasP?"<th>Paciente</th>":""}<th>Unidade</th><th>Fonoaudióloga</th><th>Agendado em</th><th>Status</th><th>Alerta</th></tr></thead><tbody>${body}</tbody></table></div>`
+  :`<div class="fempty">Nenhuma consulta com estes filtros.${aDate==="prox"?" Para ver consultas que já passaram, escolha “Todas” em Data da consulta.":""}</div>`;
+ const head=`<div class="fhead"><div><h2>AGENDAMENTOS FUTUROS</h2><p class="mut">Consultas marcadas pelo SDR para os próximos dias e para o mês seguinte. Cada agendamento conta como produtividade do mês em que foi marcado; aqui ele aparece na agenda do mês da consulta, sem ser contado de novo.</p></div></div>`;
+ const note=`<p class="mut">Fonte: abas de leads da planilha (coluna C = data da consulta, D = unidade, E = fonoaudióloga, G = status), reunidas no bloco “fut_” da aba "Resumo público". O paciente aparece só pelas iniciais, porque o painel é público. Para incluir um novo mês (2027 inclusive), basta acrescentar o nome da aba e o mês (AAAA-MM) nas colunas AE:AF da aba "Resumo público".</p>`;
+ return `<section class="fut" aria-label="Agendamentos futuros">${head}${kpis}${alerts}${fil}${table}${note}</section>`}
 function prePage(k,u){
  const M=mo(k);
- const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
- const toRows=(m,nm)=>[...m.entries()].filter(([key,t])=>key&&t.ag>0).map(([key,t])=>({key,name:nm(key),v:t.ag,t}));
- const byV=(a,b)=>b.v-a.v||a.name.localeCompare(b.name);
  let h=chips(k);
- h+=`<div class="card info"><h3>${M.label} ${M.y}: consultas já marcadas</h3><p class="mut">Este painel reúne os agendamentos feitos em novembro com consulta em ${M.label.toLowerCase()}, a partir da lista da aba "Resumo público" (colunas S:U). Todos aparecem como "aguardando" até a consulta acontecer. Canais, leads e qualidade de ${M.label.toLowerCase()} entram quando o mês tiver colunas próprias na planilha.</p></div>`;
- h+=dezBanner(k,u);
- h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
- h+=`<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(toRows(gU,x=>x).sort(byV),"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(toRows(gF,x=>x==="__none__"?"Sem fonoaudióloga":x).sort(byV),"data-fono",fFono,"Sem agendamentos com este filtro.")}</div></div>`;
- h+=`<div class="stitle">Evolução</div>`+curve(k,u);
+ h+=agenda(k);
+ h+=`<div class="card info"><h3>${M.label} ${M.y}: produtividade do SDR</h3><p class="mut">Os indicadores de ${M.label.toLowerCase()} (agendamentos feitos no mês, canais, leads e qualidade) entram quando o mês tiver colunas próprias na aba "Resumo público". As consultas de ${M.label.toLowerCase()} marcadas em meses anteriores aparecem na agenda acima, mas continuam contadas como produtividade do mês em que foram marcadas.</p></div>`;
  return h}
 function monthPage(k,u){
  if(mo(k).pre)return prePage(k,u);
  let h=chips(k);
- if(u)h+=unitBlock(k,u); h+=dezBanner(k,u);
+ if(u)h+=unitBlock(k,u);
  h+=`<div class="stitle">Indicadores principais</div>`+priCards(k);
+ h+=agenda(k);
  h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
  h+=analysis(k);
  h+=`<div class="stitle">Canais de aquisição</div>`+channels(k);
@@ -537,7 +666,15 @@ $("#app").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.ta
 buildTabs();
 $("#unit").onchange=e=>{unit=e.target.value;render()};
 $("#rf").onclick=()=>load();
+/* filtros da agenda de agendamentos futuros */
+$("#app").addEventListener("change",e=>{
+ const t=e.target,w=t.dataset&&t.dataset.af;if(!w)return;
+ if(w==="unit"){unit=t.value;$("#unit").value=unit}
+ else if(w==="fono")aFono=t.value;else if(w==="orig")aOrig=t.value;else if(w==="st")aSt=t.value;
+ else if(w==="date")aDate=t.value||"prox";else if(w==="dia")aDate=t.value?"dia:"+t.value:"prox";
+ render();const back=document.querySelector(`[data-af="${w}"]`);if(back)back.focus()});
 $("#app").addEventListener("click",e=>{
+ if(e.target.closest("[data-afclear]")){unit="";$("#unit").value="";aFono="";aOrig="";aSt="";aDate="prox";render();return}
  const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;render();return}
  const c=e.target.closest("[data-clear]");if(c){const w=c.dataset.clear;if(w==="unit"||w==="all"){unit="";$("#unit").value=""}if(w==="fono"||w==="all")fFono="";if(w==="orig"||w==="all")fOrig="";render();return}
  const f=e.target.closest("[data-fono]");if(f){fFono=fFono===f.dataset.fono?"":f.dataset.fono;render();return}
