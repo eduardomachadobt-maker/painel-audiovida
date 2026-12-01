@@ -299,9 +299,11 @@ const EXCLUIR_DESMARCADOS_NA_TAXA = false;
 /* Meses do painel. Cada mês traz o ano (y) e as colunas da aba "Resumo público". Para incluir dezembro ou 2027:
    adicionar uma linha aqui, com k no formato "AAAA-MM", e as colunas/fórmulas correspondentes na planilha. */
 const MONTHS=[
- /* Dezembro: montado a partir da lista de consultas já marcadas para dezembro (colunas S:U da aba "Resumo público"),
-    ou seja, os agendamentos feitos em novembro com consulta em dezembro. pre:true = sem colunas próprias na planilha. */
- {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,pre:true},
+ /* Dezembro: colunas próprias na aba "Resumo público" (V = indicadores, W:X = dia, Y:Z = unidades,
+    AA:AF = registros, AH:AK = situação dos leads). tr = início da lista AM:AQ, com os agendamentos feitos em novembro
+    com consulta em dezembro: eles saem de novembro e contam em dezembro.
+    pre:true (sem colunas próprias) segue disponível para um mês que ainda não tenha colunas na planilha. */
+ {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,ci:21,da:22,dc:23,ua:24,ul:25,rc:26,bc:33,tr:38},
  {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11},
  {k:"2026-10",y:2026,mo:9,label:"Outubro",mm:"10",days:31,ci:1,da:1,dc:3,ua:8,ul:10}
 ];
@@ -310,7 +312,7 @@ const YEARS=[2026,2027];
 const monthsOf=y=>MONTHS.filter(m=>m.y===y);
 const defTab=y=>{const ms=monthsOf(y);return ms.length?ms.reduce((a,b)=>b.mo>a.mo?b:a).k:""};
 let year=YEARS.includes(new Date().getFullYear())?new Date().getFullYear():YEARS[0];
-let DEZ=[]; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
+let DEZ=[],TR=[]; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
 const $=s=>document.querySelector(s);
 const n=v=>{v=parseFloat(String(v||"0").replace(",","."));return isNaN(v)?0:v};
 const pct=(a,b)=>b>0?Math.round(a/b*1000)/10:0;
@@ -330,10 +332,28 @@ function parse(g){
   const dia=[];for(let r=14;r<=44;r++)dia.push({d:n(cell(r,0)),a:n(cell(r,M.da)),c:n(cell(r,M.dc))});
   const un=[];for(let r=2;r<=8;r++)if(cell(r,6))un.push({nome:cell(r,6),a:n(cell(r,M.ua)),l:n(cell(r,M.ul))});
   const aud={},perfil={},status={};
-  for(let r=2;r<=g.length;r++){if(cell(r,14)!==M.k)continue;const bl=cell(r,13),ch=cell(r,15),q=n(cell(r,16));if(bl==="aud")aud[ch]=q;else if(bl==="perfil")perfil[ch]=q;else if(bl==="status")status[ch]=q}
+  [13].concat(M.bc!=null?[M.bc]:[]).forEach(b=>{for(let r=2;r<=g.length;r++){if(cell(r,b+1)!==M.k)continue;const bl=cell(r,b),ch=cell(r,b+2),q=n(cell(r,b+3));if(bl==="aud")aud[ch]=q;else if(bl==="perfil")perfil[ch]=q;else if(bl==="status")status[ch]=q}});
   out[M.k]={ind,dia,un,aud,perfil,status}});
  R=[];
  for(let r=59;r<=g.length;r++){const mes=cell(r,0);if(!/^\d{4}-\d{2}$/.test(mes))continue;const og=cell(r,3);R.push({k:mes,unit:cell(r,1).trim(),fono:cell(r,2).trim(),raw:og.trim(),og:OG(og),st:ST(cell(r,4)),n:n(cell(r,5))})}
+ /* registros dos meses com bloco próprio (ex.: dezembro em AA:AF) */
+ MONTHS.filter(M=>M.rc!=null&&!M.pre).forEach(M=>{const c0=M.rc;for(let r=2;r<=g.length;r++){if(cell(r,c0)!==M.k)continue;const og=cell(r,c0+3);R.push({k:M.k,unit:cell(r,c0+1).trim(),fono:cell(r,c0+2).trim(),raw:og.trim(),og:OG(og),st:ST(cell(r,c0+4)),n:n(cell(r,c0+5))})}});
+ /* Agendamentos feitos no mês anterior com consulta neste mês (lista tr): saem do mês anterior e contam neste,
+    com a mesma unidade, fonoaudióloga, origem e situação da consulta. */
+ const STK={comp:"compareceram",falt:"faltaram",desm:"desmarcaram",pend:"aguardando"};
+ TR=[];
+ MONTHS.filter(M=>M.tr!=null&&!M.pre&&out[M.k]).forEach(M=>{
+  const P=MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre),PD=P&&out[P.k],CD=out[M.k];
+  for(let r=2;r<=g.length;r++){
+   const d=cell(r,M.tr),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);if(!m||+m[2]!==+M.mm||+m[3]!==M.y)continue;
+   const x={k:M.k,d:pad(m[1])+"/"+pad(m[2])+"/"+m[3],u:cell(r,M.tr+1).trim(),f:cell(r,M.tr+2).trim(),o:cell(r,M.tr+3).trim(),st:ST(cell(r,M.tr+4))};
+   TR.push(x);const key=STK[x.st];
+   const src=PD?(R.find(z=>z.k===P.k&&z.n>0&&z.unit===x.u&&z.fono===x.f&&z.raw===x.o&&z.st===x.st)||R.find(z=>z.k===P.k&&z.n>0&&z.unit===x.u&&z.fono===x.f&&z.st===x.st)):null;
+   if(src){src.n--;const i=PD.ind;i.agendamentos=Math.max(0,(i.agendamentos||0)-1);i[key]=Math.max(0,(i[key]||0)-1);const uu=PD.un.find(z=>z.nome===x.u);if(uu)uu.a=Math.max(0,uu.a-1)}
+   const i=CD.ind;i.agendamentos=(i.agendamentos||0)+1;i[key]=(i[key]||0)+1;
+   let cu=CD.un.find(z=>z.nome===x.u);if(!cu&&x.u){cu={nome:x.u,a:0,l:0};CD.un.push(cu)}if(cu)cu.a++;
+   R.push({k:M.k,unit:x.u,fono:x.f,raw:src?src.raw:x.o,og:OG(src?src.raw:x.o),st:x.st,n:1})}});
+ R=R.filter(r=>r.n>0);
  DEZ=[];for(let r=2;r<=g.length;r++){const d=cell(r,18);if(/^\d{2}\/12\/\d{4}$/.test(d))DEZ.push({d,u:cell(r,19).trim(),f:cell(r,20).trim()})}
  MONTHS.filter(M=>M.pre).forEach(M=>{
   const L=DEZ.filter(x=>x.d.slice(3,5)===M.mm&&+x.d.slice(6)===M.y);
@@ -594,7 +614,7 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=DEZ.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+ function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=(k==="2026-11"&&TR.length?TR.filter(x=>x.k==="2026-12"):DEZ).filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
 function prePage(k,u){
  const M=mo(k);
  const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
