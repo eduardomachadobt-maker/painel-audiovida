@@ -250,15 +250,18 @@ tr.sel{background:#E3F6F5;font-weight:600}
 @media(max-width:900px){.top{justify-content:center}.ctl{justify-content:center}.tabrow,.sync{justify-content:center}.syncmsg{align-items:center;text-align:center}}
 @media(max-width:620px){
  main{padding:10px 12px 28px;gap:14px}
- .top{padding:12px;gap:10px}
- .brand{flex-direction:column;gap:4px}
- .brand h1{border-left:0;padding-left:0;font-size:14px}
- .logo{height:34px;width:150px}
- .ctl{flex-direction:column;gap:10px;width:100%}
- .tabrow{width:100%}
- .tabs{width:100%;justify-content:center}
- .tabs button{padding:7px 12px;flex:1 1 auto}
- .sync{flex-wrap:wrap;justify-content:center}
+ /* cabeçalho em grade: marca / meses / ano + sincronização (os elementos e IDs são os mesmos) */
+ .top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 8px;align-items:center;padding:12px}
+ .ctl,.tabrow,.sync{display:contents}
+ .brand{grid-column:1/-1;justify-content:center;gap:12px}
+ .brand h1{font-size:13.5px;padding-left:12px;white-space:normal}
+ .logo{height:32px;width:142px}
+ .tabs{grid-column:1/-1;grid-row:2;display:flex;width:100%;flex-wrap:nowrap}
+ .tabs button{flex:1 1 0;padding:7px 4px;font-size:13px;white-space:nowrap}
+ #year{grid-row:3;grid-column:1}
+ #dot{grid-row:3;grid-column:2}
+ #st{grid-row:3;grid-column:3;align-items:flex-start;text-align:left;font-size:11.5px}
+ #rf{grid-row:3;grid-column:4;font-size:12px;padding:6px 10px 6px 27px;background-position:10px center}
  .syncmsg small{white-space:normal;max-width:none}
  #ctl{align-self:stretch}#unit{width:100%;min-width:0;flex:1}
  .tile,.card,.pri{padding:15px}
