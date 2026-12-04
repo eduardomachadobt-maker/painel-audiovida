@@ -614,7 +614,9 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";const L=(k==="2026-11"&&TR.length?TR.filter(x=>x.k==="2026-12"):DEZ).filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":""}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+ function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";/* Nas duas abas a lista é a mesma: só agendamentos FEITOS em novembro com consulta em dezembro (lista AM:AQ,
+    já sem telefones repetidos). Agendamentos feitos em dezembro não entram neste aviso. */
+ const L=(TR.length?TR.filter(x=>x.k==="2026-12"):k==="2026-11"?DEZ:[]).filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":" (agendados em novembro)"}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
 function prePage(k,u){
  const M=mo(k);
  const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
