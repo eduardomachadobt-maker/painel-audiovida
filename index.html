@@ -242,9 +242,14 @@ tr.sel{background:#E3F6F5;font-weight:600}
 .bl{display:flex;align-items:center;gap:10px}
 .bl .tr{flex:1;min-width:0;height:9px;border-radius:999px;background:var(--line2);overflow:hidden}
 .bl .tr i{display:block;height:100%;border-radius:999px}
+.bl .lb{flex:none;width:118px;white-space:nowrap;font-size:12px;color:var(--mut);line-height:1.2}
 .bl b{flex:none;width:30px;text-align:right;font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
 .uc{text-align:right;font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums;font-size:16px;line-height:1.1}
 .uc small{display:block;font-weight:500;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.uo{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--mut);margin-top:2px}
+.uo span{background:var(--soft);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;color:var(--ink);line-height:1.35}
+.uo span b{font-weight:700;font-variant-numeric:tabular-nums}
+.uo span.nd{color:var(--mut);border-style:dashed}
 
 /* ---------- responsivo ---------- */
 @media(max-width:900px){.top{justify-content:center}.ctl{justify-content:center}.tabrow,.sync{justify-content:center}.syncmsg{align-items:center;text-align:center}}
@@ -534,19 +539,33 @@ function bindCurve(){
  s.addEventListener("pointerdown",show);
  s.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hideTip()})}
 
+/* Conversão por unidade = agendamentos ÷ leads de formulário × 100, sempre entre 0% e 100%.
+   Sem leads (ou com valor inválido) devolve null e o painel mostra "—". */
+const convOf=(a,l)=>Number.isFinite(a)&&Number.isFinite(l)&&l>0?Math.min(100,Math.max(0,pct(a,l))):null;
+const convTxt=v=>v===null?"—":f1(v);
+/* Comparecimentos e origem de cada unidade, a partir dos registros agregados do mês (sem os filtros, como o restante da seção).
+   Sem registros da unidade: 0 comparecimentos; agendamentos sem origem correspondente entram em "Origem não informada". */
+function unitRows(k){
+ return D[k].un.map(x=>{
+  const recs=R.filter(r=>r.k===k&&r.unit===x.nome.trim()),t=aggAll(recs);
+  const og=new Map([...group(recs,r=>r.og)].map(([o,z])=>[o,z.ag])),falta=x.a-t.ag;
+  if(falta>0)og.set("nd",(og.get("nd")||0)+falta);
+  const canais=[...og].map(([o,q])=>({o,q,nome:o==="nd"?OGL.nd:OGN[o]||OGL.outra})).sort((p,q)=>(p.o==="nd")-(q.o==="nd")||q.q-p.q||p.nome.localeCompare(q.nome,"pt-BR"));
+  return {nome:x.nome,a:x.a,l:x.l,c:t.comp,canais,cv:convOf(x.a,x.l)}})
+ .sort((x,y)=>y.a-x.a||y.c-x.c||x.nome.localeCompare(y.nome,"pt-BR"))}
 function units(k,u){
- const rows=[...D[k].un].sort((x,y)=>y.l-x.l||y.a-x.a||x.nome.localeCompare(y.nome));
- const mx=Math.max(1,...rows.map(x=>Math.max(x.l,x.a)));
+ const rows=unitRows(k),mx=Math.max(1,...rows.map(x=>Math.max(x.l,x.a,x.c)));
+ const bar=(lab,v,cor)=>`<div class="bl"><span class="lb">${lab}</span><span class="tr"><i style="width:${v/mx*100}%;background:${cor}"></i></span><b>${v}</b></div>`;
  const list=rows.map(x=>{
-  const cv=x.l>0?pct(x.a,x.l):null;
-  const tip=TIP(...[x.nome,"Leads de formulário: "+x.l,"Agendamentos: "+x.a,cv===null?"Conversão: sem leads de formulário no mês":"Conversão: "+f1(cv)+" (agendamentos ÷ leads de formulário)",cv>100?"Acima de 100%: há mais agendamentos do que leads de formulário contabilizados nesta fonte; parte dos agendamentos vem de outros canais.":""].filter(Boolean));
-  return `<div class="ur${u&&u.nome===x.nome?" sel":""}" data-unit="${esc(x.nome)}" data-tip="${tip}" role="button" tabindex="0" aria-label="Filtrar por ${esc(x.nome)}"><div class="un">${esc(x.nome)}</div><div class="ub"><div class="bl"><span class="tr"><i style="width:${x.l/mx*100}%;background:var(--navy)"></i></span><b>${x.l}</b></div><div class="bl"><span class="tr"><i style="width:${x.a/mx*100}%;background:var(--teal)"></i></span><b>${x.a}</b></div></div><div class="uc">${cv===null?"—":f1(cv)}<small>conversão</small></div></div>`}).join("");
- return `<div class="card"><h3>Demanda por unidade</h3><div class="legend"><span style="cursor:default"><i style="background:var(--navy)"></i>Leads de formulário</span><span style="cursor:default"><i style="background:var(--teal)"></i>Agendamentos</span><span style="cursor:default">Conversão = agendamentos ÷ leads de formulário</span></div><div class="ugrid">${list}</div><p class="mut">Ordenado pelo maior volume de leads de formulário. Toque ou clique numa unidade para filtrar o painel. Leads de formulário e agendamentos vêm de fontes diferentes; a comparação por unidade é indicativa, e conversões acima de 100% não são limitadas.</p></div>`}
+  const tip=TIP(...[x.nome,"Agendamentos: "+x.a,"Comparecimentos: "+x.c,"Leads de formulário: "+x.l,"Canal de origem: "+(x.canais.length?x.canais.map(c=>c.nome+" ("+c.q+")").join(", "):"sem agendamentos no mês"),x.cv===null?"Conversão: — (sem leads de formulário no mês)":"Conversão: "+f1(x.cv)+" (agendamentos ÷ leads de formulário)",x.l>0&&x.a>x.l?"Limitada a 100%: há mais agendamentos do que leads de formulário; parte deles vem de outros canais ou de leads de outro mês.":""].filter(Boolean));
+  const og=x.canais.length?x.canais.map(c=>`<span${c.o==="nd"?' class="nd"':""}>${esc(c.nome)} <b>${c.q}</b></span>`).join(""):x.a>0?`<span class="nd">${OGL.nd}</span>`:"sem agendamentos no mês";
+  return `<div class="ur${u&&u.nome===x.nome?" sel":""}" data-unit="${esc(x.nome)}" data-tip="${tip}" role="button" tabindex="0" aria-label="Filtrar por ${esc(x.nome)}: ${x.a} agendamentos, ${x.c} comparecimentos"><div class="un">${esc(x.nome)}</div><div class="ub">${bar("Agendamentos",x.a,"var(--teal)")}${bar("Comparecimentos",x.c,"var(--comp)")}${bar("Leads de formulário",x.l,"var(--navy)")}<div class="uo">Origem: ${og}</div></div><div class="uc">${convTxt(x.cv)}<small>conversão</small></div></div>`}).join("");
+ return `<div class="card"><h3>Demanda por unidade</h3><div class="legend"><span style="cursor:default">Conversão = agendamentos ÷ leads de formulário, de 0% a 100%</span></div><div class="ugrid">${list}</div><p class="mut">Ordenado por agendamentos; em caso de empate, por comparecimentos e depois por ordem alfabética. Toque ou clique numa unidade para filtrar o painel. A origem mostra o canal dos agendamentos de cada unidade, conforme preenchido na planilha; sem preenchimento, aparece "Origem não informada". Leads de formulário e agendamentos vêm de fontes diferentes, então a conversão é indicativa: ela é limitada a 100% quando há mais agendamentos do que leads, e aparece "—" quando a unidade não tem leads de formulário no mês. Esta seção mostra sempre o mês todo, sem os filtros de fonoaudióloga e origem.</p></div>`}
 function unitBlock(k,u){
  const c=calc(k,true),totAg=c.ag,totLe=c.form;
  const tg=`<em class="tag tu">filtrado: ${esc(u.nome)}</em>`;
  const T=(lab,big,sub)=>`<div class="tile"><span class="kpi-label">${lab}</span><span class="big">${big}</span><span class="mut">${sub}</span>${tg}</div>`;
- return `<div class="unitbox"><h3>Unidade: ${esc(u.nome)}<small>números filtrados por unidade</small></h3><div class="hero">${T("Leads de formulário",u.l,"leads desta unidade no mês")}${T("Agendamentos",u.a,"consultas marcadas nesta unidade")}${T("Conversão",u.l>0?f1(pct(u.a,u.l)):"—","agendamentos ÷ leads de formulário")}${T("Participação",totAg>0?f1(pct(u.a,totAg)):"—","parte dos agendamentos do mês")}</div><p class="mut">Comparação: a conversão geral do mês (todas as unidades) é ${totLe>0?f1(pct(totAg,totLe)):"—"} (${totAg} agendamentos ÷ ${totLe} leads de formulário). A conversão é indicativa: leads de formulário e agendamentos vêm de fontes diferentes.</p></div>`}
+ return `<div class="unitbox"><h3>Unidade: ${esc(u.nome)}<small>números filtrados por unidade</small></h3><div class="hero">${T("Leads de formulário",u.l,"leads desta unidade no mês")}${T("Agendamentos",u.a,"consultas marcadas nesta unidade")}${T("Conversão",convTxt(convOf(u.a,u.l)),"agendamentos ÷ leads de formulário, até 100%")}${T("Participação",totAg>0?f1(pct(u.a,totAg)):"—","parte dos agendamentos do mês")}</div><p class="mut">Comparação: a conversão geral do mês (todas as unidades) é ${convTxt(convOf(totAg,totLe))} (${totAg} agendamentos ÷ ${totLe} leads de formulário). A conversão é indicativa: leads de formulário e agendamentos vêm de fontes diferentes.</p></div>`}
 
 function donut(k,title,raw){
  const c=calc(k,raw),a=c.ag,seg=statusSeg(c);
