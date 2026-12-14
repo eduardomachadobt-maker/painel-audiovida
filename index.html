@@ -445,16 +445,16 @@ const TIP=(...l)=>esc(l.join("|"));
 function priCards(k){
  const c=calc(k);
  const tAg=TIP("Agendamentos","Consultas marcadas pelo SDR no mês (status “Agendado” nas abas de leads).","Inclui as que ainda não aconteceram, as faltas e as desmarcações.");
- const tRe=TIP("Agendamentos realizados","Pacientes agendados que efetivamente compareceram à consulta (status “Compareceu”).");
+ const tRe=TIP("Consultas realizadas","Pacientes agendados que efetivamente compareceram à consulta (status “Compareceu”).");
  const regra=EXCLUIR_DESMARCADOS_NA_TAXA?"Elegíveis = agendamentos do mês menos os desmarcados.":"Elegíveis = todos os agendamentos do mês (faltas, desmarcações e pendentes entram no total).";
  const alt=EXCLUIR_DESMARCADOS_NA_TAXA?`Sem excluir desmarcados seria ${f1(c.taxaAlt)} (${c.comp} ÷ ${c.eligAlt}).`:`Excluindo os desmarcados seria ${f1(c.taxaAlt)} (${c.comp} ÷ ${c.eligAlt}).`;
- const tTx=TIP("Taxa de comparecimento","Fórmula: agendamentos realizados ÷ agendamentos elegíveis × 100.",regra,alt);
+ const tTx=TIP("Taxa de comparecimento","Fórmula: consultas realizadas ÷ agendamentos elegíveis × 100.",regra,alt);
  const tQ=TIP("Leads qualificados (%)","Leads de formulário que informaram ter exame de audiometria (menos de 1 ano).","Fórmula: leads com audiometria ÷ leads de formulário com resposta válida × 100.","Respostas em branco ou desconhecidas não são contadas nem como qualificadas nem como negativas.");
  const P=(cls,lab,tip,big,sub,extra)=>`<div class="pri ${cls}"><div class="ph"><span class="kpi-label">${lab}</span><button type="button" class="ib" data-tip="${tip}" aria-label="Explicação: ${esc(lab)}">i</button></div><span class="pbig" data-tip="${tip}">${big}</span><span class="mut">${sub}</span>${extra||""}</div>`;
  const bar=(a,b,cor)=>`<div class="pbar"><i style="width:${b>0?Math.min(100,a/b*100):0}%;background:${cor}"></i></div>`;
  return `<div class="pgrid">`+
   P("p1","Agendamentos",tAg,c.ag,"consultas marcadas pelo SDR no mês")+
-  P("p2","Agend. realizados",tRe,c.comp,"pacientes que compareceram",bar(c.comp,c.ag,"var(--comp)"))+
+  P("p2","Consultas realizadas",tRe,c.comp,"pacientes que compareceram",bar(c.comp,c.ag,"var(--comp)"))+
   P("p3","Taxa de comparecimento",tTx,f1(c.taxa),`<span class="n">${c.comp}</span> ÷ <span class="n">${c.elig}</span> agendamentos elegíveis`,bar(c.comp,c.elig,"var(--teal)"))+
   P("p4","Leads qualificados",tQ,f1(c.qual),`<span class="n">${c.sim}</span> de <span class="n">${c.valid}</span> leads com resposta válida têm audiometria`,bar(c.sim,c.valid,"#127f79"))+
   `</div>`}
@@ -556,7 +556,7 @@ function bindCurve(){
  s.addEventListener("pointerdown",show);
  s.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hideTip()})}
 
-/* Conversão por unidade = agendamentos ÷ leads de formulário × 100, sempre entre 0% e 100%.
+/* Conversão por unidade = consultas realizadas ÷ leads de formulário × 100, sempre entre 0% e 100%.
    Sem leads (ou com valor inválido) devolve null e o painel mostra "—". */
 const convOf=(a,l)=>Number.isFinite(a)&&Number.isFinite(l)&&l>0?Math.min(100,Math.max(0,pct(a,l))):null;
 const convTxt=v=>v===null?"—":f1(v);
@@ -568,21 +568,21 @@ function unitRows(k){
   const og=new Map([...group(recs,r=>r.og)].map(([o,z])=>[o,z.ag])),falta=x.a-t.ag;
   if(falta>0)og.set("nd",(og.get("nd")||0)+falta);
   const canais=[...og].map(([o,q])=>({o,q,nome:o==="nd"?OGL.nd:OGN[o]||OGL.outra})).sort((p,q)=>(p.o==="nd")-(q.o==="nd")||q.q-p.q||p.nome.localeCompare(q.nome,"pt-BR"));
-  return {nome:x.nome,a:x.a,l:x.l,c:t.comp,canais,cv:convOf(x.a,x.l)}})
+  return {nome:x.nome,a:x.a,l:x.l,c:t.comp,canais,cv:convOf(t.comp,x.l)}})
  .sort((x,y)=>y.a-x.a||y.c-x.c||x.nome.localeCompare(y.nome,"pt-BR"))}
 function units(k,u){
  const rows=unitRows(k),mx=Math.max(1,...rows.map(x=>Math.max(x.l,x.a,x.c)));
  const bar=(lab,v,cor)=>`<div class="bl"><span class="lb">${lab}</span><span class="tr"><i style="width:${v/mx*100}%;background:${cor}"></i></span><b>${v}</b></div>`;
  const list=rows.map(x=>{
-  const tip=TIP(...[x.nome,"Agendamentos: "+x.a,"Comparecimentos: "+x.c,"Leads de formulário: "+x.l,"Canal de origem: "+(x.canais.length?x.canais.map(c=>c.nome+" ("+c.q+")").join(", "):"sem agendamentos no mês"),x.cv===null?"Conversão: — (sem leads de formulário no mês)":"Conversão: "+f1(x.cv)+" (agendamentos ÷ leads de formulário)",x.l>0&&x.a>x.l?"Limitada a 100%: há mais agendamentos do que leads de formulário; parte deles vem de outros canais ou de leads de outro mês.":""].filter(Boolean));
+  const tip=TIP(...[x.nome,"Agendamentos: "+x.a,"Consultas realizadas: "+x.c,"Leads de formulário: "+x.l,"Canal de origem: "+(x.canais.length?x.canais.map(c=>c.nome+" ("+c.q+")").join(", "):"sem agendamentos no mês"),x.cv===null?"Conversão: — (sem leads de formulário no mês)":"Conversão: "+f1(x.cv)+" (consultas realizadas ÷ leads de formulário)",x.l>0&&x.c>x.l?"Limitada a 100%: há mais consultas realizadas do que leads de formulário; parte deles vem de outros canais ou de leads de outro mês.":""].filter(Boolean));
   const og=x.canais.length?x.canais.map(c=>`<span${c.o==="nd"?' class="nd"':""}>${esc(c.nome)} <b>${c.q}</b></span>`).join(""):x.a>0?`<span class="nd">${OGL.nd}</span>`:"sem agendamentos no mês";
-  return `<div class="ur${u&&u.nome===x.nome?" sel":""}" data-unit="${esc(x.nome)}" data-tip="${tip}" role="button" tabindex="0" aria-label="Filtrar por ${esc(x.nome)}: ${x.a} agendamentos, ${x.c} comparecimentos"><div class="un">${esc(x.nome)}</div><div class="ub">${bar("Agendamentos",x.a,"var(--teal)")}${bar("Comparecimentos",x.c,"var(--comp)")}${bar("Leads de formulário",x.l,"var(--navy)")}<div class="uo">Origem: ${og}</div></div><div class="uc">${convTxt(x.cv)}<small>conversão</small></div></div>`}).join("");
- return `<div class="card"><h3>Demanda por unidade</h3><div class="legend"><span style="cursor:default">Conversão = agendamentos ÷ leads de formulário, de 0% a 100%</span></div><div class="ugrid">${list}</div><p class="mut">Ordenado por agendamentos; em caso de empate, por comparecimentos e depois por ordem alfabética. Toque ou clique numa unidade para filtrar o painel. A origem mostra o canal dos agendamentos de cada unidade, conforme preenchido na planilha; sem preenchimento, aparece "Origem não informada". Leads de formulário e agendamentos vêm de fontes diferentes, então a conversão é indicativa: ela é limitada a 100% quando há mais agendamentos do que leads, e aparece "—" quando a unidade não tem leads de formulário no mês. Esta seção mostra sempre o mês todo, sem os filtros de fonoaudióloga e origem.</p></div>`}
+  return `<div class="ur${u&&u.nome===x.nome?" sel":""}" data-unit="${esc(x.nome)}" data-tip="${tip}" role="button" tabindex="0" aria-label="Filtrar por ${esc(x.nome)}: ${x.a} agendamentos, ${x.c} consultas realizadas"><div class="un">${esc(x.nome)}</div><div class="ub">${bar("Agendamentos",x.a,"var(--teal)")}${bar("Consultas realizadas",x.c,"var(--comp)")}${bar("Leads de formulário",x.l,"var(--navy)")}<div class="uo">Origem: ${og}</div></div><div class="uc">${convTxt(x.cv)}<small>conversão</small></div></div>`}).join("");
+ return `<div class="card"><h3>Demanda por unidade</h3><div class="legend"><span style="cursor:default">Conversão = consultas realizadas ÷ leads de formulário, de 0% a 100%</span></div><div class="ugrid">${list}</div><p class="mut">Ordenado por agendamentos; em caso de empate, por consultas realizadas e depois por ordem alfabética. Toque ou clique numa unidade para filtrar o painel. A origem mostra o canal dos agendamentos de cada unidade, conforme preenchido na planilha; sem preenchimento, aparece "Origem não informada". Leads de formulário e agendamentos vêm de fontes diferentes, então a conversão é indicativa: ela é limitada a 100% quando há mais consultas realizadas do que leads, e aparece "—" quando a unidade não tem leads de formulário no mês. Esta seção mostra sempre o mês todo, sem os filtros de fonoaudióloga e origem.</p></div>`}
 function unitBlock(k,u){
- const c=calc(k,true),totAg=c.ag,totLe=c.form;
+ const c=calc(k,true),totAg=c.ag,totLe=c.form,totRe=c.comp,uRe=(unitRows(k).find(x=>x.nome===u.nome)||{c:0}).c;
  const tg=`<em class="tag tu">filtrado: ${esc(u.nome)}</em>`;
  const T=(lab,big,sub)=>`<div class="tile"><span class="kpi-label">${lab}</span><span class="big">${big}</span><span class="mut">${sub}</span>${tg}</div>`;
- return `<div class="unitbox"><h3>Unidade: ${esc(u.nome)}<small>números filtrados por unidade</small></h3><div class="hero">${T("Leads de formulário",u.l,"leads desta unidade no mês")}${T("Agendamentos",u.a,"consultas marcadas nesta unidade")}${T("Conversão",convTxt(convOf(u.a,u.l)),"agendamentos ÷ leads de formulário, até 100%")}${T("Participação",totAg>0?f1(pct(u.a,totAg)):"—","parte dos agendamentos do mês")}</div><p class="mut">Comparação: a conversão geral do mês (todas as unidades) é ${convTxt(convOf(totAg,totLe))} (${totAg} agendamentos ÷ ${totLe} leads de formulário). A conversão é indicativa: leads de formulário e agendamentos vêm de fontes diferentes.</p></div>`}
+ return `<div class="unitbox"><h3>Unidade: ${esc(u.nome)}<small>números filtrados por unidade</small></h3><div class="hero">${T("Leads de formulário",u.l,"leads desta unidade no mês")}${T("Agendamentos",u.a,"consultas marcadas nesta unidade")}${T("Conversão",convTxt(convOf(uRe,u.l)),"consultas realizadas ÷ leads de formulário, até 100%")}${T("Participação",totAg>0?f1(pct(u.a,totAg)):"—","parte dos agendamentos do mês")}</div><p class="mut">Comparação: a conversão geral do mês (todas as unidades) é ${convTxt(convOf(totRe,totLe))} (${totRe} consultas realizadas ÷ ${totLe} leads de formulário). A conversão é indicativa: leads de formulário e consultas vêm de fontes diferentes.</p></div>`}
 
 function donut(k,title,raw){
  const c=calc(k,raw),a=c.ag,seg=statusSeg(c);
