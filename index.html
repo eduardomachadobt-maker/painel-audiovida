@@ -316,11 +316,14 @@ const EXCLUIR_DESMARCADOS_NA_TAXA = false;
    adicionar uma linha aqui, com k no formato "AAAA-MM", e as colunas/fórmulas correspondentes na planilha. */
 const MONTHS=[
  /* Dezembro: colunas próprias na aba "Resumo público" (V = indicadores, W:X = dia, Y:Z = unidades,
-    AA:AF = registros, AH:AK = situação dos leads). tr = início da lista AM:AQ, com os agendamentos feitos em novembro
-    com consulta em dezembro: eles saem de novembro e contam em dezembro.
+    AA:AF = registros, AH:AK = situação dos leads).
+    tr = coluna onde começa, na aba "Resumo público", a lista dos agendamentos feitos no mês ANTERIOR com consulta
+    neste mês (data, unidade, fono, origem, situação). Eles saem do mês anterior e contam no mês da consulta.
+    Dezembro: AM:AQ (feitos em novembro). Novembro: AS:AW (feitos em outubro). Para janeiro: nova lista a partir
+    de "leads Dezembro" com consultas em /01/2027 e tr apontando para ela.
     pre:true (sem colunas próprias) segue disponível para um mês que ainda não tenha colunas na planilha. */
  {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,ci:21,da:22,dc:23,ua:24,ul:25,rc:26,bc:33,tr:38},
- {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11},
+ {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11,tr:44},
  {k:"2026-10",y:2026,mo:9,label:"Outubro",mm:"10",days:31,ci:1,da:1,dc:3,ua:8,ul:10}
 ];
 /* Anos do seletor. Para 2028 e seguintes, basta incluir o ano aqui. */
@@ -362,7 +365,7 @@ function parse(g){
   const P=MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre),PD=P&&out[P.k],CD=out[M.k];
   for(let r=2;r<=g.length;r++){
    const d=cell(r,M.tr),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);if(!m||+m[2]!==+M.mm||+m[3]!==M.y)continue;
-   const x={k:M.k,d:pad(m[1])+"/"+pad(m[2])+"/"+m[3],u:cell(r,M.tr+1).trim(),f:cell(r,M.tr+2).trim(),o:cell(r,M.tr+3).trim(),st:ST(cell(r,M.tr+4))};
+   const x={k:M.k,p:P?P.k:"",d:pad(m[1])+"/"+pad(m[2])+"/"+m[3],u:cell(r,M.tr+1).trim(),f:cell(r,M.tr+2).trim(),o:cell(r,M.tr+3).trim(),st:ST(cell(r,M.tr+4))};
    TR.push(x);const key=STK[x.st];
    const src=PD?(R.find(z=>z.k===P.k&&z.n>0&&z.unit===x.u&&z.fono===x.f&&z.raw===x.o&&z.st===x.st)||R.find(z=>z.k===P.k&&z.n>0&&z.unit===x.u&&z.fono===x.f&&z.st===x.st)):null;
    if(src){src.n--;const i=PD.ind;i.agendamentos=Math.max(0,(i.agendamentos||0)-1);i[key]=Math.max(0,(i[key]||0)-1);const uu=PD.un.find(z=>z.nome===x.u);if(uu)uu.a=Math.max(0,uu.a-1)}
@@ -642,9 +645,18 @@ function analysis(k){
  return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
- function dezBanner(k,u){if(k!=="2026-11"&&k!=="2026-12")return"";/* Nas duas abas a lista é a mesma: só agendamentos FEITOS em novembro com consulta em dezembro (lista AM:AQ,
-    já sem telefones repetidos). Agendamentos feitos em dezembro não entram neste aviso. */
- const L=(TR.length?TR.filter(x=>x.k==="2026-12"&&x.st!=="desm"):k==="2026-11"?DEZ:[]).filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));if(!L.length)return"";return `<div class="dezb"><b>📅 ${L.length} agendamento${L.length>1?"s":""} já marcado${L.length>1?"s":""} para dezembro${k==="2026-11"?" (saíram de novembro e estão no painel de Dezembro)":" (agendados em novembro)"}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`}
+ function dezBanner(k,u){/* Avisos das listas "tr" (já sem telefones repetidos): no mês de origem, os agendamentos que
+    saíram para o mês da consulta; no mês da consulta, os que vieram do mês anterior. Desmarcados não entram no aviso. */
+ const srt=L=>L.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));
+ const lb=kk=>{const m=mo(kk);return m?m.label.toLowerCase():""},pl=(n,s)=>n+" agendamento"+(n>1?"s":"")+" "+s+(n>1?"s":"");
+ const box=(L,t)=>L.length?`<div class="dezb"><b>📅 ${t}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`:"";
+ if(!TR.length){const L=k==="2026-11"?srt(DEZ):[];return box(L,pl(L.length,"já marcado")+" para dezembro (saíram de novembro e estão no painel de Dezembro)")}
+ let h="";
+ const sai=srt(TR.filter(x=>x.p===k&&x.st!=="desm"));
+ [...new Set(sai.map(x=>x.k))].forEach(kk=>{const L=sai.filter(x=>x.k===kk),M=mo(kk);h+=box(L,pl(L.length,"já marcado")+" para "+lb(kk)+" (saíram de "+lb(k)+" e estão no painel de "+M.label+")")});
+ const vem=srt(TR.filter(x=>x.k===k&&x.st!=="desm"));
+ [...new Set(vem.map(x=>x.p))].forEach(pp=>{const L=vem.filter(x=>x.p===pp);h+=box(L,pl(L.length,"feito")+" em "+lb(pp)+" com consulta em "+lb(k)+" (contam neste painel)")});
+ return h}
 function prePage(k,u){
  const M=mo(k);
  const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
