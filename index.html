@@ -164,12 +164,13 @@ button,select,input{font-family:inherit}
 .tf-b i{display:block;height:100%;border-radius:999px}
 .tf-row>b{font-size:1.35rem;font-weight:750;text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
 .tf-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line2)}
-.tf-rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.tf-rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:10px}
+.tf-res{flex-direction:column;align-items:flex-start;gap:2px}
 .tf-res{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:12px;background:var(--soft);cursor:help}
 .tf-res b{font-size:1.6rem;font-weight:750;color:var(--teal2);font-variant-numeric:tabular-nums}
 .tf-res span{font-size:13px;color:var(--mut);line-height:1.35}
 .tf-note{margin:12px 0 0;font-size:12px}
-@media(max-width:760px){.tf-top{grid-template-columns:1fr;gap:18px}.tf-rgrid{grid-template-columns:1fr}.tf-row{grid-template-columns:minmax(120px,1fr) 1.2fr 36px}}
+@media(max-width:760px){.tf-top{grid-template-columns:1fr;gap:18px}.tf-rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tf-row{grid-template-columns:minmax(120px,1fr) 1.2fr 36px}}
 
 /* ---------- qualidade ---------- */
 .qhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -522,6 +523,8 @@ function funnel(c){
   `<div class="tf-foot"><span class="kpi-label">O que já virou resultado</span><div class="tf-rgrid">`+
   R(c.simUnicos,"leads de formulário com audiometria (qualificados)",TIP("Leads qualificados",c.simUnicos+" de "+c.unicos+" pessoas que preencheram formulário têm audiometria recente."))+
   R(c.agLeads,"leads de formulário do mês já agendados",TIP("Leads do mês agendados","Pessoas que preencheram formulário no mês e já têm consulta marcada.",f1(pct(c.agLeads,c.unicos))+" dos "+c.unicos+" leads de formulário."))+
+  R(c.comp,"consultas realizadas no mês",TIP("Consultas realizadas","Pacientes agendados que compareceram à consulta neste mês (status “Compareceu”).","Conta pela data da consulta, de todas as origens."))+
+  R(f1(c.taxa),"taxa de comparecimento",TIP("Taxa de comparecimento","Consultas realizadas ÷ agendamentos do mês × 100.",c.comp+" ÷ "+c.elig+" agendamentos.","Consultas que ainda não aconteceram entram no total e reduzem a taxa parcial do mês em andamento."))+
   R(c.agFeitos,"agendamentos feitos pelo SDR no mês",TIP("Agendamentos feitos pelo SDR","Todas as consultas marcadas pelo SDR em dezembro, de qualquer origem.",c.agPessoas+" pessoas diferentes."))+
   `</div></div>${c.meta+c.goog===0&&tot>0?`<p class="mut tf-note">Neste mês a planilha não tem os relatórios de anúncios da Meta e do Google (começam em novembro/2026): o total mostra só os formulários.</p>`:""}<p class="mut tf-note">Fora desta conta: ${c.lig} ligações do Google registradas à parte${c.site?` e ${c.site} formulário${c.site>1?"s":""} do site sem anúncio confirmado`:""}.</p></div>`}
 
