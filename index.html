@@ -150,6 +150,25 @@ button,select,input{font-family:inherit}
 .stat:hover{background:#fff;border-color:#CFDDE6}
 .stat b{font-size:1.65rem;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy);line-height:1.05}
 .stat span{font-size:12px;color:var(--mut);line-height:1.4}
+.tf-top{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:28px;align-items:center}
+.tf-hero{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;cursor:help}
+.tf-hero .kpi-label{color:#CFE3EF}.tf-hero .mut{color:#D7E6EF}
+.tf-hero b{font-size:clamp(3rem,7vw,4.2rem);font-weight:780;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.tf-ch{display:flex;flex-direction:column;gap:14px}
+.tf-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 44px;gap:14px;align-items:center;cursor:help}
+.tf-l{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink,#1d2b33);font-size:14px;flex-wrap:wrap}
+.tf-l i{width:10px;height:10px;border-radius:3px;flex:none}
+.tf-l small{font-weight:500;color:var(--mut);font-size:12px;width:100%;padding-left:18px;margin-top:-4px}
+.tf-b{height:12px;border-radius:999px;background:var(--line2);overflow:hidden}
+.tf-b i{display:block;height:100%;border-radius:999px}
+.tf-row>b{font-size:1.35rem;font-weight:750;text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
+.tf-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line2)}
+.tf-rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.tf-res{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:12px;background:var(--soft);cursor:help}
+.tf-res b{font-size:1.6rem;font-weight:750;color:var(--teal2);font-variant-numeric:tabular-nums}
+.tf-res span{font-size:13px;color:var(--mut);line-height:1.35}
+.tf-note{margin:12px 0 0;font-size:12px}
+@media(max-width:760px){.tf-top{grid-template-columns:1fr;gap:18px}.tf-rgrid{grid-template-columns:1fr}.tf-row{grid-template-columns:minmax(120px,1fr) 1.2fr 36px}}
 
 /* ---------- qualidade ---------- */
 .qhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -476,29 +495,26 @@ function channels(k){
   (c.hasEx?row("Leads de formulários do site",c.site,TIP("Leads de formulários do site","Envios do formulário do site (plataforma “site” na aba “leads forms dez”).","Atenção: a planilha não informa se o envio veio de anúncio do Google. O número aparece aqui, mas NÃO é somado às conversões do Google."),"envios do formulário do site no mês",false,"canal não confirmado")
   :row("Leads de formulários do site","—",TIP("Leads de formulários do site","Quantidade de pessoas que preencheram o formulário do site e foram atribuídas às campanhas do Google Ads.","Sem dado: a planilha não tem uma aba com envios do formulário do site nem a atribuição ao Google."),"não há esta informação na planilha",true,"sem dado"))+
   `</div>`;
- if(c.hasEx)return `<div class="chans">${meta}${goog}</div>`+funnel(c);
+ if(c.hasEx)return funnel(c)+`<div class="chans">${meta}${goog}</div>`;
  return `<div class="chans">${meta}${goog}</div><div class="card"><div class="ph" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Oportunidades geradas</h3><button type="button" class="ib" data-tip="${TIP("Oportunidades geradas","Soma de: conversas iniciadas da Meta + formulários da Meta + conversões do Google Ads.","Ligações do Google ficam de fora e são mostradas à parte.","É uma soma de eventos: a mesma pessoa pode aparecer em mais de um canal.")}" aria-label="Explicação: oportunidades geradas">i</button></div><div class="sgrid"><div class="stat" data-tip="${TIP("Oportunidades geradas","Meta (conversas + formulários) + conversões do Google.")}"><b>${c.oport}</b><span>total de oportunidades (eventos)</span></div><div class="stat" data-tip="${TIP("Meta Ads","Conversas iniciadas + leads de formulário da Meta.")}"><b>${c.meta+c.form}</b><span>Meta Ads: conversas + formulários</span></div><div class="stat" data-tip="${TIP("Google Ads","Conversões do Google Ads (ligações não entram).")}"><b>${c.goog}</b><span>Google Ads: conversões</span></div></div><p class="mut">Os formulários da base são todos da Meta (Lead Ads). Eles não são tratados como um terceiro canal: aparecem dentro do bloco Meta Ads.</p></div>`}
 
-/* Funil de oportunidades do SDR (meses com bloco "dez_extra"). Separa volume de marketing (eventos, com sobreposição)
-   de pessoas identificadas (telefone), qualificadas (audiometria) e convertidas em agendamento. Nada é estimado:
-   o que a planilha não registra aparece como "sem dado". */
+/* Contatos gerados pelo tráfego para o SDR (meses com bloco "dez_extra"). Número principal = contatos que os anúncios
+   entregaram ao SDR: conversas da Meta + formulários da Meta + conversões do Google Ads. Ligações do Google e
+   formulário do site ficam fora da conta (as conversões do Google já incluem ligações; o site não tem anúncio confirmado).
+   Abaixo, o que já virou resultado, só com bases que a planilha permite medir. */
 function funnel(c){
- const ent=c.meta+c.form+c.site+c.goog;
- const S=(b,lab,tip,flag)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}${flag?`<em class="flag">${flag}</em>`:""}</span></div>`;
- const tEnt=TIP("1. Volume de entradas","Conversas Meta ("+c.meta+") + formulários Meta ("+c.form+") + formulários do site ("+c.site+") + conversões Google ("+c.goog+").","São eventos de marketing, não pessoas: a mesma pessoa pode conversar no WhatsApp e preencher o formulário.","Ligações do Google ("+c.lig+") ficam à parte: o campo de conversões do Google já inclui ligações vindas dos anúncios.");
- const tId=TIP("2. Leads identificados","Pessoas únicas (telefone normalizado) entre os formulários do mês (Meta + site).","Conversas e conversões do Google não trazem telefone na planilha, então não entram aqui.");
- const tTr=TIP("3. Oportunidades trabalhadas","Contatos que entraram no atendimento do SDR.","Sem dado: a aba de agendamentos registra só quem foi agendado. Para medir, lance cada lead contatado com situação (Fup, Encaminhado, Desqualificado ou Agendado).");
- const tQ=TIP("4. Oportunidades qualificadas","Leads únicos que informaram ter audiometria com menos de 1 ano.",c.qualInt+" deles também declararam intenção de compra (orientado por médico a usar aparelho ou já usa e quer atualizar).","Conversas sem formulário não têm essa resposta: o número é um piso.");
- const tAg=TIP("5. Convertidas em agendamento","Leads de formulário do mês cujo telefone aparece como “Agendado” na aba “agendamentos dezembro”.","Comparação pelos últimos 8 dígitos do telefone.",c.agLeadsQ+" deles eram qualificados.");
- const tFe=TIP("Agendamentos feitos pelo SDR no mês","Linhas “Agendado” da aba de agendamentos do mês, de todas as origens (formulário, conversas, orgânico, indicação).",c.agPessoas+" pessoas diferentes: a mesma pessoa remarcada conta uma vez aqui.","Difere do card “Agendamentos”, que conta pela data da consulta.");
- return `<div class="card"><div class="ph" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Oportunidades do SDR: do volume ao agendamento</h3><button type="button" class="ib" data-tip="${TIP("Como ler o funil","Cada etapa tem sua própria base. A soma de eventos de marketing não é tratada como oportunidade comercial: pessoas aparecem em mais de um canal e nem todo contato chega ao SDR.")}" aria-label="Explicação: funil de oportunidades">i</button></div><div class="sgrid">`+
-  S(ent,"1. entradas de marketing (eventos)",tEnt,"teto")+
-  S(c.unicos,"2. leads identificados (pessoas)",tId)+
-  S("—","3. oportunidades trabalhadas",tTr,"sem dado")+
-  S(c.simUnicos,"4. qualificadas (com audiometria)",tQ)+
-  S(c.agLeads,"5. leads do mês agendados",tAg)+
-  S(c.agFeitos,"agendamentos feitos pelo SDR (todas as origens)",tFe)+
-  `</div><p class="mut">Eficiência do SDR: <span class="n">${f1(pct(c.agLeadsQ,c.simUnicos))}</span> das oportunidades qualificadas viraram agendamento (${c.agLeadsQ} ÷ ${c.simUnicos}) e <span class="n">${f1(pct(c.agLeads,c.unicos))}</span> dos leads identificados (${c.agLeads} ÷ ${c.unicos}). No mês o SDR fez ${c.agFeitos} agendamentos (${c.agPessoas} pessoas), somando todas as origens.</p><p class="mut">A soma antiga “oportunidades geradas” (${ent} eventos) mede o volume de marketing, não oportunidades comerciais: conta a mesma pessoa mais de uma vez e inclui contatos que nunca chegaram ao SDR.</p></div>`}
+ const tot=c.meta+c.form+c.goog,mx=Math.max(1,c.meta,c.form,c.goog);
+ const ch=[["WhatsApp e Messenger","Meta Ads",c.meta,"var(--navy)",TIP("WhatsApp e Messenger (Meta Ads)",c.meta+" conversas iniciadas a partir dos anúncios da Meta.")],
+  ["Formulários","Meta Ads",c.form,"#4F86AE",TIP("Formulários (Meta Ads)",c.form+" cadastros nos formulários instantâneos do Facebook e Instagram.","Cada um chega com nome, telefone e respostas de qualificação.")],
+  ["Contatos pelo Google","Google Ads",c.goog,"var(--teal)",TIP("Contatos pelo Google (Google Ads)",c.goog+" conversões registradas no Google Ads: WhatsApp, ligações vindas dos anúncios e cadastros.")]];
+ const rows=ch.map(([l,s,v,cor,tip])=>`<div class="tf-row" data-tip="${tip}"><span class="tf-l"><i style="background:${cor}"></i>${l}<small>${s}</small></span><span class="tf-b"><i style="width:${v/mx*100}%;background:${cor}"></i></span><b>${v}</b></div>`).join("");
+ const R=(v,l,tip)=>`<div class="tf-res" data-tip="${tip}"><b>${v}</b><span>${l}</span></div>`;
+ return `<div class="card tf"><div class="tf-top"><div class="tf-hero" data-tip="${TIP("Contatos gerados pelo tráfego","Soma dos contatos que os anúncios entregaram para o SDR atender no mês.",c.meta+" WhatsApp/Messenger + "+c.form+" formulários + "+c.goog+" Google Ads.","Uma mesma pessoa pode ter chegado por mais de um canal.")}"><span class="kpi-label">Contatos gerados pelo tráfego</span><b>${tot}</b><span class="mut">contatos para o SDR atender no mês</span></div><div class="tf-ch">${rows}</div></div>`+
+  `<div class="tf-foot"><span class="kpi-label">O que já virou resultado</span><div class="tf-rgrid">`+
+  R(c.simUnicos,"leads de formulário com audiometria (qualificados)",TIP("Leads qualificados",c.simUnicos+" de "+c.unicos+" pessoas que preencheram formulário têm audiometria recente."))+
+  R(c.agLeads,"leads de formulário do mês já agendados",TIP("Leads do mês agendados","Pessoas que preencheram formulário no mês e já têm consulta marcada.",f1(pct(c.agLeads,c.unicos))+" dos "+c.unicos+" leads de formulário."))+
+  R(c.agFeitos,"agendamentos feitos pelo SDR no mês",TIP("Agendamentos feitos pelo SDR","Todas as consultas marcadas pelo SDR em dezembro, de qualquer origem.",c.agPessoas+" pessoas diferentes."))+
+  `</div></div><p class="mut tf-note">Fora desta conta: ${c.lig} ligações do Google registradas à parte${c.site?` e ${c.site} formulário${c.site>1?"s":""} do site sem anúncio confirmado`:""}.</p></div>`}
 
 /* ---------- 3. qualidade dos leads ---------- */
 function quality(k){
@@ -630,7 +646,7 @@ const NOTA=`<div class="card info"><h3>Sobre os dados e limitações</h3><ul>
 <li>O Google Ads informa um único campo de conversões, sem separar WhatsApp de outros tipos. Por isso o card do Google mostra “conversões” e marca o dado como parcial.</li>
 <li>Conversas iniciadas e ligações não têm telefone na planilha: leads únicos e duplicados são calculados só entre os formulários.</li>
 </ul></div>`;
-const WARN=`<div class="card warn"><h3>Como ler este painel</h3><p class="mut">"Conversas iniciadas" e "Leads de formulário" são métricas diferentes. Uma mesma pessoa pode aparecer nas duas, então a soma de eventos não é o número de oportunidades. A partir de dezembro, o funil “Oportunidades do SDR” separa volume (eventos), pessoas identificadas, qualificadas e agendadas. Ligações do Google Ads são mostradas à parte.</p></div>`;
+const WARN=`<div class="card warn"><h3>Como ler este painel</h3><p class="mut">"Conversas iniciadas" e "Leads de formulário" são métricas diferentes. Uma mesma pessoa pode aparecer nas duas, então a soma de eventos não é o número de oportunidades. A partir de dezembro, o card “Contatos gerados pelo tráfego” mostra quantos contatos os anúncios entregaram ao SDR (conversas e formulários da Meta + contatos do Google Ads). Ligações do Google são mostradas à parte.</p></div>`;
 
 /* ---------- análise dos agendamentos: unidade, fonoaudióloga, origem ---------- */
 const fonoKey=r=>r.fono||"__none__";
