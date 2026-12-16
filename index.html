@@ -518,15 +518,8 @@ function funnel(c){
   ["Formulários","Meta Ads",c.form,"#4F86AE",TIP("Formulários (Meta Ads)",c.form+" cadastros nos formulários instantâneos do Facebook e Instagram.","Cada um chega com nome, telefone e respostas de qualificação.")],
   ["Leads pelo Google","Google Ads",c.goog,"var(--teal)",TIP("Leads pelo Google (Google Ads)",c.goog+" conversões registradas no Google Ads: WhatsApp, ligações vindas dos anúncios e cadastros.")]];
  const rows=ch.map(([l,s,v,cor,tip])=>`<div class="tf-row" data-tip="${tip}"><span class="tf-l"><i style="background:${cor}"></i>${l}<small>${s}</small></span><span class="tf-b"><i style="width:${v/mx*100}%;background:${cor}"></i></span><b>${v}</b></div>`).join("");
- const R=(v,l,tip)=>`<div class="tf-res" data-tip="${tip}"><b>${v}</b><span>${l}</span></div>`;
  return `<div class="card tf"><div class="tf-top"><div class="tf-hero" data-tip="${TIP("Leads gerados pelo tráfego","Soma dos leads que os anúncios entregaram para o SDR atender no mês.",c.meta+" WhatsApp/Messenger + "+c.form+" formulários + "+c.goog+" Google Ads.","Uma mesma pessoa pode ter chegado por mais de um canal.")}"><span class="kpi-label">Leads gerados pelo tráfego</span><b>${tot}</b><span class="mut">leads para o SDR atender no mês</span></div><div class="tf-ch">${rows}</div></div>`+
-  `<div class="tf-foot"><span class="kpi-label">O que já virou resultado</span><div class="tf-rgrid">`+
-  R(c.simUnicos,"leads de formulário com audiometria (qualificados)",TIP("Leads qualificados",c.simUnicos+" de "+c.unicos+" pessoas que preencheram formulário têm audiometria recente."))+
-  R(c.agLeads,"leads de formulário do mês já agendados",TIP("Leads do mês agendados","Pessoas que preencheram formulário no mês e já têm consulta marcada.",f1(pct(c.agLeads,c.unicos))+" dos "+c.unicos+" leads de formulário."))+
-  R(c.comp,"consultas realizadas no mês",TIP("Consultas realizadas","Pacientes agendados que compareceram à consulta neste mês (status “Compareceu”).","Conta pela data da consulta, de todas as origens."))+
-  R(f1(c.taxa),"taxa de comparecimento",TIP("Taxa de comparecimento","Consultas realizadas ÷ agendamentos do mês × 100.",c.comp+" ÷ "+c.elig+" agendamentos.","Consultas que ainda não aconteceram entram no total e reduzem a taxa parcial do mês em andamento."))+
-  R(c.agFeitos,"agendamentos feitos pelo SDR no mês",TIP("Agendamentos feitos pelo SDR","Todas as consultas marcadas pelo SDR em dezembro, de qualquer origem.",c.agPessoas+" pessoas diferentes."))+
-  `</div></div>${c.meta+c.goog===0&&tot>0?`<p class="mut tf-note">Neste mês a planilha não tem os relatórios de anúncios da Meta e do Google (começam em novembro/2026): o total mostra só os formulários.</p>`:""}<p class="mut tf-note">Fora desta conta: ${c.lig} ligações do Google registradas à parte${c.site?` e ${c.site} formulário${c.site>1?"s":""} do site sem anúncio confirmado`:""}.</p></div>`}
+  `${c.meta+c.goog===0&&tot>0?`<p class="mut tf-note">Neste mês a planilha não tem os relatórios de anúncios da Meta e do Google (começam em novembro/2026): o total mostra só os formulários.</p>`:""}<p class="mut tf-note">Fora desta conta: ${c.lig} ligações do Google registradas à parte${c.site?` e ${c.site} formulário${c.site>1?"s":""} do site sem anúncio confirmado`:""}.</p></div>`}
 
 /* ---------- 3. qualidade dos leads ---------- */
 function quality(k){
@@ -699,7 +692,7 @@ function analysis(k){
  const sm=new Map(STATUS_LIST.map(s=>[s,0]));let outro=0;Object.keys(St).forEach(s=>{const x=s.trim();if(sm.has(x))sm.set(x,St[s]);else if(/^agendado/i.test(x)||/^fup$/i.test(x)||/^encaminhado$/i.test(x)||/^desqualificado$/i.test(x))sm.set(x,(sm.get(x)||0)+St[s])});
  const srows=[...sm.entries()];
  const sit=`<div class="card"><h3 class="h17">Situação dos leads</h3><table class="rtab"><thead><tr><th>Status</th><th class="num">Leads</th></tr></thead><tbody>${srows.map(([s,v])=>`<tr><td>${s==="Fup"?"Follow-up (Fup)":esc(s)}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></div>`;
- return `${aud}${per}<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
+ return `<div class="g2"><div class="card"><h3 class="h17">Agendamentos por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Agendamentos por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div></div>${aud}${per}<div class="g2"><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
 
 /* ---------- render ---------- */
  function dezBanner(k,u){/* Avisos das listas "tr" (já sem telefones repetidos): no mês de origem, os agendamentos que
@@ -730,7 +723,7 @@ function monthPage(k,u){
  if(mo(k).pre)return prePage(k,u);
  let h=chips(k);
  if(!hasData(k)){const M=mo(k);h+=`<div class="card info"><h3>${M.label} ${M.y}: ainda sem dados</h3><p class="mut">Este mês já está pronto no painel. Os números aparecem sozinhos quando os leads forem lançados na aba "leads forms ${M.y}" e os agendamentos na aba "agendamentos ${M.y}" da planilha (o mês de cada agendamento é o da data da consulta). Conversas e contatos de anúncios entram pelos relatórios da Meta e do Google.</p></div>`}
- if(u)h+=unitBlock(k,u); h+=dezBanner(k,u);
+ if(u)h+=unitBlock(k,u);
  h+=`<div class="stitle">Indicadores principais</div>`+priCards(k);
  h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
  h+=analysis(k);
