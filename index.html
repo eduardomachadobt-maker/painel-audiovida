@@ -322,7 +322,9 @@ const MONTHS=[
     Dezembro: AM:AQ (feitos em novembro). Novembro: AS:AW (feitos em outubro). Para janeiro: nova lista a partir
     de "leads Dezembro" com consultas em /01/2027 e tr apontando para ela.
     pre:true (sem colunas próprias) segue disponível para um mês que ainda não tenha colunas na planilha. */
- {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,ci:21,da:22,dc:23,ua:24,ul:25,rc:26,bc:33,tr:38},
+ /* ex = coluna do bloco "dez_extra" (AY:AZ, nome/valor): leads totais, site, intenção de compra, agendamentos feitos
+    pelo SDR e leads do mês que viraram agendamento (cruzamento por telefone, últimos 8 dígitos). */
+ {k:"2026-12",y:2026,mo:11,label:"Dezembro",mm:"12",days:31,ci:21,da:22,dc:23,ua:24,ul:25,rc:26,bc:33,tr:38,ex:50},
  {k:"2026-11",y:2026,mo:10,label:"Novembro",mm:"11",days:30,ci:2,da:2,dc:4,ua:9,ul:11,tr:44},
  {k:"2026-10",y:2026,mo:9,label:"Outubro",mm:"10",days:31,ci:1,da:1,dc:3,ua:8,ul:10}
 ];
@@ -348,6 +350,7 @@ function parse(g){
   if(M.pre)return;
   const ind={};
   [[2,11],[47,55]].forEach(([a,b])=>{for(let r=a;r<=b;r++){const nm=cell(r,0);if(nm)ind[nm]=n(cell(r,M.ci))}});
+  if(M.ex!=null)for(let r=2;r<=40;r++){const nm=cell(r,M.ex);if(!nm)break;if(/^[a-z_]+$/.test(nm))ind[nm]=n(cell(r,M.ex+1))}
   const dia=[];for(let r=14;r<=44;r++)dia.push({d:n(cell(r,0)),a:n(cell(r,M.da)),c:n(cell(r,M.dc))});
   const un=[];for(let r=2;r<=8;r++)if(cell(r,6))un.push({nome:cell(r,6),a:n(cell(r,M.ua)),l:n(cell(r,M.ul))});
   const aud={},perfil={},status={};
@@ -413,12 +416,15 @@ function calc(k,raw){
  const elig=EXCLUIR_DESMARCADOS_NA_TAXA?Math.max(0,ag-desm):ag;
  const eligAlt=EXCLUIR_DESMARCADOS_NA_TAXA?ag:Math.max(0,ag-desm);
  const sim=g("aud_sim"),nao=g("aud_nao"),valid=sim+nao;
- return {filtered:fil,meta,goog,lig,form,ag,comp,falt,desm,pend,elig,eligAlt,
+ const hasEx=i.leads_total!=null,site=g("leads_site");
+ return {filtered:fil,meta,goog,lig,form,site,hasEx,ag,comp,falt,desm,pend,elig,eligAlt,
+  quer:g("aud_quer"),naoPret:g("aud_nao_pretende"),intencao:g("intencao"),qualInt:g("qualif_intencao"),
+  agFeitos:g("agend_feitos"),agPessoas:g("agend_feitos_pessoas"),agLeads:g("agend_leads_mes"),agLeadsQ:g("agend_leads_mes_qualif"),
   taxa:pct(comp,elig),taxaAlt:pct(comp,eligAlt),
   sim,nao,valid,naoInfo:g("aud_nao_informada"),qual:pct(sim,valid),
   eventos:g("forms_eventos"),comTel:g("forms_com_telefone"),semTel:g("forms_sem_telefone"),
   unicos:g("forms_unicos"),dup:g("forms_duplicados"),simUnicos:g("aud_sim_unicos"),
-  oport:meta+goog+form,brutos:meta+goog+lig+form}}
+  oport:meta+goog+form+site,brutos:meta+goog+lig+form+site}}
 
 /* ---------- dicas (mouse e toque) ---------- */
 function hideTip(){$("#tip").style.display="none";const l=$("#cvl");if(l){l.style.display="none";$("#cva").style.display="none";$("#cvc").style.display="none"}}
@@ -467,24 +473,47 @@ function channels(k){
  const goog=`<div class="chan goog"><header><span>GOOGLE ADS</span><small>Pesquisa e ligações</small></header>`+
   row("Ligações telefônicas",c.lig,TIP("Ligações telefônicas (Google)","Quantidade de ligações telefônicas registradas como conversões das campanhas do Google Ads.","Evento: “Phone calls” do relatório do Google Ads."),"ligações direto dos anúncios do Google")+
   row("Conversas iniciadas",c.goog,TIP("Conversões do Google Ads","Quantidade de contatos registrados como conversão nas campanhas do Google Ads.","Atenção: a planilha traz um único campo “Conversions” e não separa conversas de WhatsApp de outros tipos de conversão."),"conversões registradas nos anúncios do Google",false,"dado parcial")+
-  row("Leads de formulários do site","—",TIP("Leads de formulários do site","Quantidade de pessoas que preencheram o formulário do site e foram atribuídas às campanhas do Google Ads.","Sem dado: a planilha não tem uma aba com envios do formulário do site nem a atribuição ao Google."),"não há esta informação na planilha",true,"sem dado")+
+  (c.hasEx?row("Leads de formulários do site",c.site,TIP("Leads de formulários do site","Envios do formulário do site (plataforma “site” na aba “leads forms dez”).","Atenção: a planilha não informa se o envio veio de anúncio do Google. O número aparece aqui, mas NÃO é somado às conversões do Google."),"envios do formulário do site no mês",false,"canal não confirmado")
+  :row("Leads de formulários do site","—",TIP("Leads de formulários do site","Quantidade de pessoas que preencheram o formulário do site e foram atribuídas às campanhas do Google Ads.","Sem dado: a planilha não tem uma aba com envios do formulário do site nem a atribuição ao Google."),"não há esta informação na planilha",true,"sem dado"))+
   `</div>`;
+ if(c.hasEx)return `<div class="chans">${meta}${goog}</div>`+funnel(c);
  return `<div class="chans">${meta}${goog}</div><div class="card"><div class="ph" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Oportunidades geradas</h3><button type="button" class="ib" data-tip="${TIP("Oportunidades geradas","Soma de: conversas iniciadas da Meta + formulários da Meta + conversões do Google Ads.","Ligações do Google ficam de fora e são mostradas à parte.","É uma soma de eventos: a mesma pessoa pode aparecer em mais de um canal.")}" aria-label="Explicação: oportunidades geradas">i</button></div><div class="sgrid"><div class="stat" data-tip="${TIP("Oportunidades geradas","Meta (conversas + formulários) + conversões do Google.")}"><b>${c.oport}</b><span>total de oportunidades (eventos)</span></div><div class="stat" data-tip="${TIP("Meta Ads","Conversas iniciadas + leads de formulário da Meta.")}"><b>${c.meta+c.form}</b><span>Meta Ads: conversas + formulários</span></div><div class="stat" data-tip="${TIP("Google Ads","Conversões do Google Ads (ligações não entram).")}"><b>${c.goog}</b><span>Google Ads: conversões</span></div></div><p class="mut">Os formulários da base são todos da Meta (Lead Ads). Eles não são tratados como um terceiro canal: aparecem dentro do bloco Meta Ads.</p></div>`}
+
+/* Funil de oportunidades do SDR (meses com bloco "dez_extra"). Separa volume de marketing (eventos, com sobreposição)
+   de pessoas identificadas (telefone), qualificadas (audiometria) e convertidas em agendamento. Nada é estimado:
+   o que a planilha não registra aparece como "sem dado". */
+function funnel(c){
+ const ent=c.meta+c.form+c.site+c.goog;
+ const S=(b,lab,tip,flag)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}${flag?`<em class="flag">${flag}</em>`:""}</span></div>`;
+ const tEnt=TIP("1. Volume de entradas","Conversas Meta ("+c.meta+") + formulários Meta ("+c.form+") + formulários do site ("+c.site+") + conversões Google ("+c.goog+").","São eventos de marketing, não pessoas: a mesma pessoa pode conversar no WhatsApp e preencher o formulário.","Ligações do Google ("+c.lig+") ficam à parte: o campo de conversões do Google já inclui ligações vindas dos anúncios.");
+ const tId=TIP("2. Leads identificados","Pessoas únicas (telefone normalizado) entre os formulários do mês (Meta + site).","Conversas e conversões do Google não trazem telefone na planilha, então não entram aqui.");
+ const tTr=TIP("3. Oportunidades trabalhadas","Contatos que entraram no atendimento do SDR.","Sem dado: a aba de agendamentos registra só quem foi agendado. Para medir, lance cada lead contatado com situação (Fup, Encaminhado, Desqualificado ou Agendado).");
+ const tQ=TIP("4. Oportunidades qualificadas","Leads únicos que informaram ter audiometria com menos de 1 ano.",c.qualInt+" deles também declararam intenção de compra (orientado por médico a usar aparelho ou já usa e quer atualizar).","Conversas sem formulário não têm essa resposta: o número é um piso.");
+ const tAg=TIP("5. Convertidas em agendamento","Leads de formulário do mês cujo telefone aparece como “Agendado” na aba “agendamentos dezembro”.","Comparação pelos últimos 8 dígitos do telefone.",c.agLeadsQ+" deles eram qualificados.");
+ const tFe=TIP("Agendamentos feitos pelo SDR no mês","Linhas “Agendado” da aba de agendamentos do mês, de todas as origens (formulário, conversas, orgânico, indicação).",c.agPessoas+" pessoas diferentes: a mesma pessoa remarcada conta uma vez aqui.","Difere do card “Agendamentos”, que conta pela data da consulta.");
+ return `<div class="card"><div class="ph" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Oportunidades do SDR: do volume ao agendamento</h3><button type="button" class="ib" data-tip="${TIP("Como ler o funil","Cada etapa tem sua própria base. A soma de eventos de marketing não é tratada como oportunidade comercial: pessoas aparecem em mais de um canal e nem todo contato chega ao SDR.")}" aria-label="Explicação: funil de oportunidades">i</button></div><div class="sgrid">`+
+  S(ent,"1. entradas de marketing (eventos)",tEnt,"teto")+
+  S(c.unicos,"2. leads identificados (pessoas)",tId)+
+  S("—","3. oportunidades trabalhadas",tTr,"sem dado")+
+  S(c.simUnicos,"4. qualificadas (com audiometria)",tQ)+
+  S(c.agLeads,"5. leads do mês agendados",tAg)+
+  S(c.agFeitos,"agendamentos feitos pelo SDR (todas as origens)",tFe)+
+  `</div><p class="mut">Eficiência do SDR: <span class="n">${f1(pct(c.agLeadsQ,c.simUnicos))}</span> das oportunidades qualificadas viraram agendamento (${c.agLeadsQ} ÷ ${c.simUnicos}) e <span class="n">${f1(pct(c.agLeads,c.unicos))}</span> dos leads identificados (${c.agLeads} ÷ ${c.unicos}). No mês o SDR fez ${c.agFeitos} agendamentos (${c.agPessoas} pessoas), somando todas as origens.</p><p class="mut">A soma antiga “oportunidades geradas” (${ent} eventos) mede o volume de marketing, não oportunidades comerciais: conta a mesma pessoa mais de uma vez e inclui contatos que nunca chegaram ao SDR.</p></div>`}
 
 /* ---------- 3. qualidade dos leads ---------- */
 function quality(k){
  const c=calc(k),tot=Math.max(1,c.valid+c.naoInfo);
  const seg=(v,cor,t)=>v>0?`<i style="width:${v/tot*100}%;background:${cor}" data-tip="${esc(t)}"></i>`:"";
  const S=(b,lab,tip)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}</span></div>`;
- return `<div class="card"><div class="qhead"><div><h3>Qualidade dos leads</h3><span class="mut">Exame de audiometria informado nos formulários da Meta</span></div><div style="text-align:right"><div class="qbig" data-tip="${TIP("Taxa de qualificação","Leads com audiometria ÷ leads com resposta válida × 100.",c.sim+" de "+c.valid+" respostas válidas.")}">${f1(c.qual)}</div><span class="mut">taxa de qualificação</span></div></div>`+
+ return `<div class="card"><div class="qhead"><div><h3>Qualidade dos leads</h3><span class="mut">Exame de audiometria informado nos formulários${c.site?" (Meta + site)":" da Meta"}</span></div><div style="text-align:right"><div class="qbig" data-tip="${TIP("Taxa de qualificação","Leads com audiometria ÷ leads com resposta válida × 100.",c.sim+" de "+c.valid+" respostas válidas.")}">${f1(c.qual)}</div><span class="mut">taxa de qualificação</span></div></div>`+
   `<div class="pbar" style="height:16px">${seg(c.sim,"#127f79","Com audiometria|"+c.sim+" leads|"+f1(pct(c.sim,c.valid))+" das respostas válidas")}${seg(c.nao,"var(--pend)","Sem audiometria|"+c.nao+" leads|"+f1(pct(c.nao,c.valid))+" das respostas válidas")}${seg(c.naoInfo,"var(--desm)","Não informadas|"+c.naoInfo+" registros sem resposta válida")}</div>`+
   `<div class="sgrid">`+
   S(c.sim,"com audiometria (qualificados)",TIP("Leads com audiometria","Responderam “sim, tenho o exame recente”."))+
   S(c.nao,"sem audiometria",TIP("Leads sem audiometria","Responderam que não têm o exame (com ou sem interesse em realizar).","Não são tratados como qualificados."))+
   S(c.naoInfo,"respostas não informadas",TIP("Respostas não informadas","Formulários com a resposta em branco ou fora das opções esperadas.","Ficam fora do cálculo da taxa e não são contados como negativos."))+
   S(c.valid,"com resposta válida",TIP("Leads com resposta válida","Base da taxa: leads com audiometria + leads sem audiometria."))+
-  S(c.simUnicos,"pessoas únicas qualificadas",TIP("Pessoas únicas qualificadas","Telefones diferentes entre os leads com audiometria.","Evita contar duas vezes a mesma pessoa que enviou o formulário mais de uma vez."))+
-  `</div><p class="mut">Campo usado: “você possui um exame de audiometria realizado há menos de 1 ano?” dos formulários da Meta. Nada foi deduzido de outros campos. Hoje a base só tem formulários da Meta; formulários do site não existem na planilha.</p></div>`}
+  S(c.simUnicos,"pessoas únicas qualificadas",TIP("Pessoas únicas qualificadas","Telefones diferentes entre os leads com audiometria.","Evita contar duas vezes a mesma pessoa que enviou o formulário mais de uma vez."))+(c.hasEx?S(c.intencao,"com intenção de compra",TIP("Intenção de compra","Perfil “fui orientado por um médico a usar aparelho” ou “já uso aparelho e quero atualizar”.",f1(pct(c.intencao,c.eventos))+" dos "+c.eventos+" leads de formulário.",c.qualInt+" têm audiometria e intenção de compra ao mesmo tempo.")):"")+
+  `</div><p class="mut">Campo usado: “você possui um exame de audiometria realizado há menos de 1 ano?” dos formulários${c.site?"":" da Meta"}. Nada foi deduzido de outros campos. ${c.site?"Inclui "+c.site+" envio(s) do formulário do site, que faz a mesma pergunta.":"Hoje a base só tem formulários da Meta; formulários do site não existem na planilha."}</p></div>`}
 
 /* ---------- 4. leads únicos e duplicidades ---------- */
 function dups(k){
@@ -492,7 +521,7 @@ function dups(k){
  const S=(b,lab,tip,flag)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}${flag?`<em class="flag">${flag}</em>`:""}</span></div>`;
  return `<div class="card"><h3>Leads únicos e duplicidades</h3><span class="mut">Telefone normalizado (últimos 9 dígitos) como chave de comparação</span><div class="sgrid">`+
   S(c.brutos,"eventos de conversão (brutos)",TIP("Eventos de conversão","Conversas da Meta + formulários da Meta + ligações do Google + conversões do Google.","São contagens brutas dos canais: nenhuma duplicidade é subtraída aqui."))+
-  S(c.eventos,"leads de formulário captados",TIP("Leads captados (formulários)","Cada envio de formulário da Meta é um evento, mesmo que seja da mesma pessoa."))+
+  S(c.eventos,"leads de formulário captados",TIP("Leads captados (formulários)","Cada envio de formulário (Meta e, quando houver, site) é um evento, mesmo que seja da mesma pessoa."))+
   S(c.unicos,"leads únicos (formulários)",TIP("Leads únicos","Telefones diferentes entre os envios de formulário do mês.","Só formulários têm telefone na planilha, então a contagem não cruza com conversas nem ligações."))+
   S(c.dup,"contatos duplicados",TIP("Contatos duplicados","Envios de formulário cujo telefone já apareceu antes no mês.","= envios com telefone − telefones únicos."))+
   S(c.semTel,"sem telefone válido",TIP("Sem telefone válido","Envios sem telefone ou com telefone curto demais para comparar.","Para esses não se presume duplicidade."))+
@@ -590,18 +619,18 @@ function cmp(){
  const now=new Date(),ms=monthsOf(year).slice().sort((x,y)=>x.mo-y.mo),cs=ms.map(m=>calc(m.k,true));
  const open=m=>now.getFullYear()===m.y&&now.getMonth()===m.mo;
  const dn=ms.map(m=>donut(m.k,m.label+" "+m.y+(open(m)?" (até hoje)":" (mês todo)"),true)).join("");
- const L=[["Agendamentos",c=>c.ag],["Agendamentos realizados",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup]];
+ const L=[["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
  return `<div class="dgrid">${dn}</div><div class="card"><div class="tw"><table><thead><tr><th>Indicador</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr><td>${r[0]}</td>${cs.map(c=>`<td>${r[1](c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="mut">Mês em andamento tem consultas aguardando, o que reduz a taxa parcial: compara-se mês fechado com mês aberto. O filtro de unidade não se aplica ao comparativo.</p></div>`}
 
 const NOTA=`<div class="card info"><h3>Sobre os dados e limitações</h3><ul>
 <li>Os números de consultas (agendamentos, comparecimentos, faltas, desmarcações) e as visões por unidade, fonoaudióloga e origem vêm da tabela agregada da aba "Resumo público" e respondem aos filtros. A curva por dia, os canais de aquisição e a qualidade dos leads são do mês todo: a planilha não cruza esses números com unidade, fonoaudióloga ou origem.</li>
 <li>Origem do agendamento é um campo de texto livre preenchido pela equipe (coluna "Origem" das abas de leads). Quando está em branco, o agendamento aparece como "Origem não informada": nada é atribuído por dedução. A conversão por origem fica subestimada enquanto o preenchimento for baixo.</li>
 <li>Cada atualização recalcula tudo a partir da planilha, sem acumular registros: edições, correções e exclusões feitas na planilha aparecem no painel e não geram contagem em duplicidade.</li>
-<li>Todos os formulários da base são formulários instantâneos da Meta. Não há na planilha envios do formulário do site nem a atribuição ao Google Ads.</li>
+<li>Os formulários instantâneos são da Meta e ficam no bloco Meta Ads. Em dezembro a aba "leads forms dez" também traz envios do formulário do site (plataforma "site"): eles entram no total de leads e na qualidade, mas não são somados ao Google, porque a planilha não informa a campanha de origem. Leads repetidos entre as abas de formulário (mesma linha) são contados uma vez.</li>
 <li>O Google Ads informa um único campo de conversões, sem separar WhatsApp de outros tipos. Por isso o card do Google mostra “conversões” e marca o dado como parcial.</li>
 <li>Conversas iniciadas e ligações não têm telefone na planilha: leads únicos e duplicados são calculados só entre os formulários.</li>
 </ul></div>`;
-const WARN=`<div class="card warn"><h3>Como ler este painel</h3><p class="mut">"Conversas iniciadas" e "Leads de formulário" são métricas diferentes. Uma mesma pessoa pode aparecer nas duas, então a soma (oportunidades) pode ter pequena sobreposição. Ligações do Google Ads são mostradas à parte e não entram nas oportunidades.</p></div>`;
+const WARN=`<div class="card warn"><h3>Como ler este painel</h3><p class="mut">"Conversas iniciadas" e "Leads de formulário" são métricas diferentes. Uma mesma pessoa pode aparecer nas duas, então a soma de eventos não é o número de oportunidades. A partir de dezembro, o funil “Oportunidades do SDR” separa volume (eventos), pessoas identificadas, qualificadas e agendadas. Ligações do Google Ads são mostradas à parte.</p></div>`;
 
 /* ---------- análise dos agendamentos: unidade, fonoaudióloga, origem ---------- */
 const fonoKey=r=>r.fono||"__none__";
