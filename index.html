@@ -10,7 +10,7 @@
 :root{
  --navy:#1F5C85;--navy2:#0F3F5E;--teal:#3FB3AD;--teal2:#127F79;--gray:#5A5E5F;
  --bg:#EEF3F6;--card:#fff;--line:#E3EAEF;--line2:#EDF2F5;--mut:#5F6B73;--ink:#16252F;--soft:#F6F9FB;
- --comp:#2E9E7A;--falt:#D9534F;--desm:#E9A23B;--pend:#A7B3B8;--meta:#1F5C85;--goog:#3FB3AD;
+ --comp:#2E9E7A;--teste:#3B7DD8;--falt:#D9534F;--desm:#E9A23B;--pend:#A7B3B8;--meta:#1F5C85;--goog:#3FB3AD;
  --r:16px;--r-sm:11px;
  --sh:0 1px 2px rgba(15,63,94,.06),0 6px 18px -10px rgba(15,63,94,.16);
  --sh-h:0 2px 4px rgba(15,63,94,.07),0 14px 30px -14px rgba(15,63,94,.26);
@@ -361,7 +361,7 @@ const monthsOf=y=>MONTHS.filter(m=>m.y===y);
 const hasData=k=>{const i=D&&D[k]&&D[k].ind;return !!i&&((i.forms_eventos||0)+(i.agendamentos||0)+(i.conversas_meta||0)+(i.conversas_google||0)+(i.leads_formulario||0))>0};
 const defTab=y=>{const ms=monthsOf(y);if(!ms.length)return"";const now=new Date();if(now.getFullYear()===y){const c=ms.find(m=>m.mo===now.getMonth());if(c)return c.k}const wd=ms.filter(m=>hasData(m.k));const L=wd.length?wd:ms;return (y<now.getFullYear()||wd.length?L.reduce((a,b)=>b.mo>a.mo?b:a):L.reduce((a,b)=>b.mo<a.mo?b:a)).k};
 let year=YEARS.includes(new Date().getFullYear())?new Date().getFullYear():YEARS[0];
-let DEZ=[],TR=[]; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
+let DEZ=[],TR=[],TB=[]; let D=null, R=[], tab=defTab(year), unit="", range=0, CV=null, view="unit", fFono="", fOrig="";
 const $=s=>document.querySelector(s);
 const n=v=>{v=parseFloat(String(v||"0").replace(",","."));return isNaN(v)?0:v};
 const pct=(a,b)=>b>0?Math.round(a/b*1000)/10:0;
@@ -405,6 +405,9 @@ function parse(g){
    let cu=CD.un.find(z=>z.nome===x.u);if(!cu&&x.u){cu={nome:x.u,a:0,l:0};CD.un.push(cu)}if(cu)cu.a++;
    R.push({k:M.k,unit:x.u,fono:x.f,raw:src?src.raw:x.o,og:OG(src?src.raw:x.o),st:x.st,n:1})}});
  R=R.filter(r=>r.n>0);
+ /* Resultado de quem compareceu (aba "Tabulação compareceram nov-dez", resumida em "Resumo público" DI:DM):
+    mês da consulta, unidade, fonoaudióloga, tabulação e quantidade. Sem nomes de pacientes. */
+ TB=[];for(let r=2;r<=g.length;r++){const mes=cell(r,112);if(!/^\d{4}-\d{2}$/.test(mes))continue;TB.push({k:mes,unit:cell(r,113).trim(),fono:cell(r,114).trim(),t:TBK(cell(r,115)),n:n(cell(r,116))})}
  DEZ=[];for(let r=2;r<=g.length;r++){const d=cell(r,18);if(/^\d{2}\/12\/\d{4}$/.test(d))DEZ.push({d,u:cell(r,19).trim(),f:cell(r,20).trim()})}
  MONTHS.filter(M=>M.pre).forEach(M=>{
   const L=DEZ.filter(x=>x.d.slice(3,5)===M.mm&&+x.d.slice(6)===M.y);
@@ -427,6 +430,19 @@ function parse(g){
 const ST=s=>{s=String(s||"").toLowerCase();return s.includes("compareceu")?"comp":/n-?show|no-show|faltou|falta/.test(s)?"falt":s.includes("desmarc")?"desm":"pend"};
 const OGL={meta_form:"Meta Ads — formulário",meta:"Meta Ads — sem detalhar",ads:"Anúncios (sem dizer qual)",google:"Google Ads",indic:"Indicação",outra:"Outras origens",nd:"Origem não informada"};
 const OG=s=>{s=String(s||"").trim().toLowerCase();if(!s)return"nd";if(/form/.test(s))return"meta_form";if(/google|adwords/.test(s))return"google";if(/meta|facebook|instagram|\bfb\b|\big\b/.test(s))return"meta";if(/ads|an[uú]ncio|tr[aá]fego/.test(s))return"ads";if(/indica/.test(s))return"indic";return"outra"};
+const TBK=s=>{s=String(s||"").toUpperCase();return /COMPRA/.test(s)?"compra":/TESTE/.test(s)?"teste":/RELACIONADO/.test(s)?"nr":"nao"};
+const TBSEG=[["compra","Compra efetivada","var(--comp)","compraram o aparelho"],["teste","Em teste","var(--teste)","estão testando o aparelho"],["nao","Não efetivada","var(--falt)","não fecharam a compra"],["nr","Não relacionado","var(--pend)","vieram por outro motivo (audiometria, protetor, só avaliação)"]];
+function tabResult(k){
+ const all=TB.filter(r=>r.k===k);if(!all.length)return"";
+ const L=all.filter(r=>(!unit||r.unit===unit)&&(!fFono||(fFono==="__none__"?!r.fono:r.fono===fFono)));
+ const t={compra:0,teste:0,nao:0,nr:0};L.forEach(r=>t[r.t]+=r.n);const tot=t.compra+t.teste+t.nao+t.nr;
+ let h=`<div class="stitle">Resultado das consultas realizadas</div>`;
+ if(!tot)return h+`<div class="card"><p class="mut">Sem resultados lançados com este filtro.</p></div>`;
+ h+=`<div class="status">${TBSEG.map(([key,lab,cor,sub])=>`<div class="tile st" style="--c:${cor}" data-tip="${TIP(lab,t[key]+" de "+tot+" consultas realizadas",f1(pct(t[key],tot))+" do total")}"><span class="kpi-label">${lab}</span><span class="mid">${t[key]}</span><span class="mut">${sub}</span></div>`).join("")}</div>`;
+ const segs=TBSEG.filter(([key])=>t[key]>0).map(([key,,cor])=>`<i style="flex:${t[key]};background:${cor}"></i>`).join("");
+ const cap=`<span class="tot"><b>${tot}</b>&nbsp;consulta${tot>1?"s":""} realizada${tot>1?"s":""} com resultado</span>`+TBSEG.filter(([key])=>t[key]>0).map(([key,lab,cor])=>`<span style="--d:${cor}"><b>${f1(pct(t[key],tot))}</b> ${lab.toLowerCase()}</span>`).join("");
+ const nota=fOrig?" O filtro de origem não se aplica a esta seção.":"";
+ return h+`<div class="card"><div class="ub"><div class="sbar">${segs}</div><div class="ucap">${cap}</div></div><p class="mut">Pacientes agendados pelo SDR que compareceram, pelo mês da consulta, conforme a tabulação da clínica. Responde aos filtros de unidade e fonoaudióloga.${nota}</p></div>`}
 const filtersOn=()=>!!(unit||fFono||fOrig);
 const recsOf=(k,skip)=>R.filter(r=>r.k===k&&(skip==="unit"||!unit||r.unit===unit)&&(skip==="fono"||!fFono||(fFono==="__none__"?!r.fono:r.fono===fFono))&&(skip==="orig"||!fOrig||r.og===fOrig));
 const zero=()=>({ag:0,comp:0,falt:0,desm:0,pend:0});
@@ -726,6 +742,7 @@ function monthPage(k,u){
  if(u)h+=unitBlock(k,u);
  h+=`<div class="stitle">Indicadores principais</div>`+priCards(k);
  h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
+ h+=tabResult(k);
  h+=analysis(k);
  h+=`<div class="stitle">Canais de aquisição</div>`+channels(k);
  h+=`<div class="stitle">Qualidade e unicidade dos leads</div><div class="chans" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">${quality(k)}${dups(k)}</div>`;
