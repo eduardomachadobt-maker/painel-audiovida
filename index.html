@@ -60,16 +60,15 @@ button,select{font-family:inherit}
 #app.fx{animation:fx .25s ease-out}
 @keyframes fx{from{opacity:.4}to{opacity:1}}
 .dash{display:flex;flex-direction:column;gap:14px}
-.kp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-.kp .k-h{min-height:38px}
-@media(min-width:1181px){.kp .k{padding-left:11px;padding-right:9px}.kp .k-h{gap:8px}.kp .k-i{width:34px;height:34px}.kp .k-l{font-size:13px}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(min-width:721px){.kp .k{padding:11px 14px 10px;gap:4px}.kp .k-i{width:34px;height:34px}.kp .k-v{margin-top:-4px}}
 .row{display:grid;gap:14px;align-items:stretch}
 .r3{grid-template-columns:1fr 1.25fr 1fr}
 .r3b{grid-template-columns:1.2fr 1fr 1.1fr}
 .r3c{grid-template-columns:repeat(3,minmax(0,1fr))}
 .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:1180px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}.r3,.r3b,.r3c{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:first-child,.r3b>:first-child{grid-column:1/-1}}
-@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp .k:last-child{grid-column:1/-1}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}}
+@media(max-width:1180px){.r3,.r3b,.r3c{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:first-child,.r3b>:first-child{grid-column:1/-1}}
+@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}}
 
 /* cartão de indicador */
 .k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:default}
@@ -189,7 +188,7 @@ svg text{font-family:inherit;pointer-events:none}
 /* esqueleto de carregamento */
 .sk{background:linear-gradient(90deg,#E6EAF0 25%,#F2F4F7 50%,#E6EAF0 75%);background-size:200% 100%;animation:sh 1.3s infinite linear;border-radius:var(--r)}
 @keyframes sh{to{background-position:-200% 0}}
-.skk{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}.skk .sk{height:118px}
+.skk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.skk .sk{height:104px}
 .skr{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;margin-top:14px}.skr .sk{height:300px}
 @media(max-width:720px){.skk{grid-template-columns:1fr 1fr}.skr{grid-template-columns:1fr}}
 
@@ -233,7 +232,7 @@ svg text{font-family:inherit;pointer-events:none}
   <div class="sync" role="status" aria-live="polite"><span class="dot" id="dot"></span><span class="syncmsg" id="st">carregando…</span><button type="button" class="refresh" id="rf" title="Atualizar agora">Atualizar agora</button></div>
  </div>
 </header>
-<div id="app" aria-busy="true"><div class="skk"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="skr"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+<div id="app" aria-busy="true"><div class="skk"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="skr"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 </div>
 <div id="tip" role="tooltip"></div>
 <script>
@@ -441,6 +440,7 @@ const ICO={
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+ desm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9.8 13.8l4.4 4.4M14.2 13.8l-4.4 4.4"/></svg>',
  noshow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg>',
  pct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
  ear:'<svg style="width:21px;height:21px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10.5v3M7.5 7v10M12 3.5v17M16.5 7v10M21 10.5v3"/></svg>',
@@ -504,6 +504,7 @@ function kpis(k){
   K("#27AE60","check","Consultas realizadas",c.comp,!c.comp,dl(c.comp,pc&&pc.comp),TT("Consultas realizadas",c.comp,c.ag?ofTxt(c.comp,c.ag,"agendamentos"):"","Agendados que compareceram (status “Compareceu”)."+(pc?" "+P.label+": "+pc.comp+".":"")+aberto))+
   K("#F2994A","pct","Comparecimento",f1(c.taxa).replace("%","<small>%</small>"),!c.elig,dl(c.elig?c.taxa:null,pc&&pc.elig?pc.taxa:null,true),TT("Taxa de comparecimento",f1(c.taxa),ofTxt(c.comp,c.elig,"agendamentos elegíveis"),(EXCLUIR_DESMARCADOS_NA_TAXA?"Elegíveis = agendamentos menos desmarcados.":"Elegíveis = todos os agendamentos do mês.")+" Consultas ainda aguardando reduzem a taxa parcial."+(pc?" "+P.label+": "+f1(pc.taxa)+".":"")))+
   K("#C2575B","noshow","No-show",c.falt,!c.falt,dl(c.falt,pc&&pc.falt,false,true),TT("No-show",c.falt,c.ag?f1(pct(c.falt,c.ag))+" dos agendamentos ("+ofTxt(c.falt,c.ag,"agendamentos")+")":"","Agendaram, não vieram e não avisaram. Quem desmarcou não entra aqui."+(pc?" "+P.label+": "+pc.falt+".":"")+aberto))+
+  K("#B7791F","desm","Desmarcou",c.desm,!c.desm,dl(c.desm,pc&&pc.desm,false,true),TT("Desmarcou",c.desm,c.ag?f1(pct(c.desm,c.ag))+" dos agendamentos ("+ofTxt(c.desm,c.ag,"agendamentos")+")":"","Avisaram que não viriam e cancelaram a consulta. Quem faltou sem avisar está em No-show."+(pc?" "+P.label+": "+pc.desm+".":"")+aberto))+
   K("#7B4FD6","ear","Em teste",t.teste,!t.teste,dl(t.teste,pt&&pt.teste),TT("Em teste",t.teste,c.comp?f1(pct(t.teste,c.comp))+" das consultas ("+ofTxt(t.teste,c.comp,"consultas realizadas")+")":"","Pacientes testando o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.teste+".":"")))+
   K("#E2445C","bag","Compras efetivadas",t.compra,!t.compra,dl(t.compra,pt&&pt.compra),TT("Compras efetivadas",t.compra,c.comp?f1(pct(t.compra,c.comp))+" das consultas ("+ofTxt(t.compra,c.comp,"consultas realizadas")+")":"","Pacientes que compraram o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.compra+".":"")))+
   `</div>`}
@@ -638,7 +639,7 @@ function cmp(){
  const now=new Date(),ms=monthsOf(year).filter(m=>hasData(m.k)).sort((x,y)=>x.mo-y.mo),cs=ms.map(m=>calc(m.k,true));
  const open=m=>now.getFullYear()===m.y&&now.getMonth()===m.mo;
  const pies=ms.map((m,i)=>{const c=cs[i],seg=statusSeg(c);return CARD(m.label+" "+m.y+(open(m)?" <small>(até hoje)</small>":""),c.ag?donut(seg.map(([n,key,v])=>({n,v,c:SC[key][1],t:SC[key][2],tip:TT(m.label+" · "+n,v,f1(pct(v,c.ag))+" ("+ofTxt(v,c.ag,"agendamentos")+")","")})),c.ag,f1(c.taxa),"comparecimento"):`<p class="empty">Sem agendamentos.</p>`)}).join("");
- const L=[["Leads gerados pelo tráfego",c=>c.meta+c.form+c.goog],["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["No-show",c=>c.falt],["No-show (% dos agendamentos)",c=>f1(pct(c.falt,c.ag))],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
+ const L=[["Leads gerados pelo tráfego",c=>c.meta+c.form+c.goog],["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["No-show",c=>c.falt],["No-show (% dos agendamentos)",c=>f1(pct(c.falt,c.ag))],["Desmarcou",c=>c.desm],["Desmarcou (% dos agendamentos)",c=>f1(pct(c.desm,c.ag))],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
  const isZ=v=>v===0||v==="0%"||v==="—";
  const tb=`<div class="tw"><table class="tb"><thead><tr><th></th><th>Indicador</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr style="cursor:default"><td></td><td>${r[0]}</td>${cs.map(c=>{const v=r[1](c);return `<td class="${isZ(v)?"na":""}">${v}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="foot">Mês em andamento tem consultas aguardando, o que reduz a taxa parcial. O filtro de unidade não se aplica ao comparativo.</p>`;
  return `<div class="dash"><div class="row r3c">${pies}</div>${CARD("Indicadores por mês",tb)}${NOTES}</div>`}
