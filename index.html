@@ -60,14 +60,16 @@ button,select{font-family:inherit}
 #app.fx{animation:fx .25s ease-out}
 @keyframes fx{from{opacity:.4}to{opacity:1}}
 .dash{display:flex;flex-direction:column;gap:14px}
-.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.kp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.kp .k-h{min-height:38px}
+@media(min-width:1181px){.kp .k{padding-left:11px;padding-right:9px}.kp .k-h{gap:8px}.kp .k-i{width:34px;height:34px}.kp .k-l{font-size:13px}}
 .row{display:grid;gap:14px;align-items:stretch}
 .r3{grid-template-columns:1fr 1.25fr 1fr}
 .r3b{grid-template-columns:1.2fr 1fr 1.1fr}
 .r3c{grid-template-columns:repeat(3,minmax(0,1fr))}
 .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:1180px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}.r3,.r3b,.r3c{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:first-child,.r3b>:first-child{grid-column:1/-1}}
-@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}}
+@media(max-width:1180px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}.r3,.r3b,.r3c{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:first-child,.r3b>:first-child{grid-column:1/-1}}
+@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp .k:last-child{grid-column:1/-1}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}}
 
 /* cartão de indicador */
 .k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:default}
@@ -187,7 +189,7 @@ svg text{font-family:inherit;pointer-events:none}
 /* esqueleto de carregamento */
 .sk{background:linear-gradient(90deg,#E6EAF0 25%,#F2F4F7 50%,#E6EAF0 75%);background-size:200% 100%;animation:sh 1.3s infinite linear;border-radius:var(--r)}
 @keyframes sh{to{background-position:-200% 0}}
-.skk{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.skk .sk{height:118px}
+.skk{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}.skk .sk{height:118px}
 .skr{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;margin-top:14px}.skr .sk{height:300px}
 @media(max-width:720px){.skk{grid-template-columns:1fr 1fr}.skr{grid-template-columns:1fr}}
 
@@ -231,7 +233,7 @@ svg text{font-family:inherit;pointer-events:none}
   <div class="sync" role="status" aria-live="polite"><span class="dot" id="dot"></span><span class="syncmsg" id="st">carregando…</span><button type="button" class="refresh" id="rf" title="Atualizar agora">Atualizar agora</button></div>
  </div>
 </header>
-<div id="app" aria-busy="true"><div class="skk"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="skr"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+<div id="app" aria-busy="true"><div class="skk"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="skr"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 </div>
 <div id="tip" role="tooltip"></div>
 <script>
@@ -430,15 +432,16 @@ const ofTxt=(a,b,w)=>`${a} de ${b} ${w}`;
 const pctTxt=v=>v===null?"—":f1(v);
 const TIP=(...l)=>esc(l.join("|"));
 const TT=(title,val,base,desc)=>TIP(...[title,val!=null&&val!==""?"="+val:"",base||"",desc?"~"+desc:""].filter(Boolean));
-const SC={comp:["Compareceram","#27AE60","#fff"],falt:["Faltaram","#E5484D","#fff"],desm:["Desmarcaram","#F2994A","#3B2200"],pend:["Aguardando","#A0AAB6","#14202E"],
+const SC={comp:["Compareceram","#27AE60","#fff"],falt:["No-show","#E5484D","#fff"],desm:["Desmarcaram","#F2994A","#3B2200"],pend:["Aguardando","#A0AAB6","#14202E"],
  compra:["Compra efetivada","#2F80ED","#fff"],teste:["Em teste","#7B4FD6","#fff"],nao:["Não efetivada","#E5484D","#fff"],nr:["Não relacionado","#F2C94C","#3B2F00"],agu:["Aguardando resultado","#A0AAB6","#14202E"]};
-function statusSeg(c){return [["Compareceram","comp",c.comp],["Faltaram","falt",c.falt],["Desmarcaram","desm",c.desm],["Aguardando","pend",c.pend]]}
+function statusSeg(c){return [["Compareceram","comp",c.comp],["No-show","falt",c.falt],["Desmarcaram","desm",c.desm],["Aguardando","pend",c.pend]]}
 const prevOf=k=>{const M=mo(k);return MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre)};
 const isOpen=k=>{const M=mo(k),n=new Date();return n.getFullYear()===M.y&&n.getMonth()===M.mo};
 const ICO={
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+ noshow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg>',
  pct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
  ear:'<svg style="width:21px;height:21px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10.5v3M7.5 7v10M12 3.5v17M16.5 7v10M21 10.5v3"/></svg>',
  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>'};
@@ -488,11 +491,11 @@ function kpis(k){
  const c=calc(k),t=tbOf(k),fil=filtersOn(),leads=c.meta+c.form+c.goog;
  const P=prevOf(k),hasP=P&&D[P.k]&&hasData(P.k),pc=hasP?calc(P.k):null,pt=hasP?tbOf(P.k):null;
  const vs=hasP?"vs. "+P.label.toLowerCase():"",aberto=isOpen(k)?" Mês em andamento: compara um mês parcial com o mês anterior fechado.":"";
- const dl=(cur,prev,rate)=>{
+ const dl=(cur,prev,rate,inv)=>{const up=inv?"dn":"up",dn=inv?"up":"dn"; /* inv: aumento é ruim (no-show) */
   if(cur==null||prev==null)return `<span class="eq">${hasP?"sem comparação com filtro":"sem mês anterior"}</span>`;
-  if(rate){const d=Math.round((cur-prev)*10)/10;return `<span class="${d>0?"up":d<0?"dn":"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${String(Math.abs(d)).replace(".",",")} p.p.</b></span> ${vs}`}
-  if(!prev)return cur?`<span class="up"><b><i class="ar">▲</i>novo</b></span> ${vs}`:`<span class="eq">= 0 ${vs}</span>`;
-  const d=pct(cur-prev,prev);return `<span class="${d>0?"up":d<0?"dn":"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${f1(Math.abs(d))}</b></span> ${vs}`};
+  if(rate){const d=Math.round((cur-prev)*10)/10;return `<span class="${d>0?up:d<0?dn:"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${String(Math.abs(d)).replace(".",",")} p.p.</b></span> ${vs}`}
+  if(!prev)return cur?`<span class="${up}"><b><i class="ar">▲</i>novo</b></span> ${vs}`:`<span class="eq">= 0 ${vs}</span>`;
+  const d=pct(cur-prev,prev);return `<span class="${d>0?up:d<0?dn:"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${f1(Math.abs(d))}</b></span> ${vs}`};
  const K=(cor,ico,lab,val,isZero,delta,tip)=>`<div class="k${isZero?" z":""}" style="--c:${cor}" tabindex="0" data-tip="${tip}"><div class="k-h"><span class="k-i">${ICO[ico]}</span><span class="k-l">${lab}</span></div><div class="k-v">${val}</div><div class="k-d">${delta}</div></div>`;
  const pLeads=pc?pc.meta+pc.form+pc.goog:null;
  return `<div class="kp">`+
@@ -500,6 +503,7 @@ function kpis(k){
   K("#12A39A","cal","Agendamentos",c.ag,!c.ag,dl(c.ag,pc&&pc.ag),TT("Agendamentos",c.ag,!fil&&leads?f1(pct(c.ag,leads))+" dos leads ("+ofTxt(c.ag,leads,"leads")+")":"","Consultas marcadas pelo SDR, contadas pelo mês da consulta."+(pc?" "+P.label+": "+pc.ag+".":"")+aberto))+
   K("#27AE60","check","Consultas realizadas",c.comp,!c.comp,dl(c.comp,pc&&pc.comp),TT("Consultas realizadas",c.comp,c.ag?ofTxt(c.comp,c.ag,"agendamentos"):"","Agendados que compareceram (status “Compareceu”)."+(pc?" "+P.label+": "+pc.comp+".":"")+aberto))+
   K("#F2994A","pct","Comparecimento",f1(c.taxa).replace("%","<small>%</small>"),!c.elig,dl(c.elig?c.taxa:null,pc&&pc.elig?pc.taxa:null,true),TT("Taxa de comparecimento",f1(c.taxa),ofTxt(c.comp,c.elig,"agendamentos elegíveis"),(EXCLUIR_DESMARCADOS_NA_TAXA?"Elegíveis = agendamentos menos desmarcados.":"Elegíveis = todos os agendamentos do mês.")+" Consultas ainda aguardando reduzem a taxa parcial."+(pc?" "+P.label+": "+f1(pc.taxa)+".":"")))+
+  K("#C2575B","noshow","No-show",c.falt,!c.falt,dl(c.falt,pc&&pc.falt,false,true),TT("No-show",c.falt,c.ag?f1(pct(c.falt,c.ag))+" dos agendamentos ("+ofTxt(c.falt,c.ag,"agendamentos")+")":"","Agendaram, não vieram e não avisaram. Quem desmarcou não entra aqui."+(pc?" "+P.label+": "+pc.falt+".":"")+aberto))+
   K("#7B4FD6","ear","Em teste",t.teste,!t.teste,dl(t.teste,pt&&pt.teste),TT("Em teste",t.teste,c.comp?f1(pct(t.teste,c.comp))+" das consultas ("+ofTxt(t.teste,c.comp,"consultas realizadas")+")":"","Pacientes testando o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.teste+".":"")))+
   K("#E2445C","bag","Compras efetivadas",t.compra,!t.compra,dl(t.compra,pt&&pt.compra),TT("Compras efetivadas",t.compra,c.comp?f1(pct(t.compra,c.comp))+" das consultas ("+ofTxt(t.compra,c.comp,"consultas realizadas")+")":"","Pacientes que compraram o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.compra+".":"")))+
   `</div>`}
@@ -568,13 +572,13 @@ function unidades(k){
 /* ---------- 6. situação das consultas (pizza) ---------- */
 function situacaoPie(k){
  const c=calc(k),seg=statusSeg(c);
- const d={comp:"Foram à consulta.",falt:"Agendaram e não vieram (no-show).",desm:"Cancelaram a consulta.",pend:"Consulta ainda não aconteceu ou sem resultado lançado."};
+ const d={comp:"Foram à consulta.",falt:"Agendaram, não vieram e não avisaram.",desm:"Cancelaram a consulta.",pend:"Consulta ainda não aconteceu ou sem resultado lançado."};
  return CARD("Situação das consultas",c.ag?donut(seg.map(([n,key,v])=>({n,v,c:SC[key][1],t:SC[key][2],tip:TT(n,v,f1(pct(v,c.ag))+" ("+ofTxt(v,c.ag,"agendamentos")+")",d[key])})),c.ag,String(c.ag),pl(c.ag,"agendamento")):`<p class="empty">Sem agendamentos${filtersOn()?" com este filtro":""}.</p>`)}
 
 /* ---------- 7. ranking por fonoaudióloga (tabela, clique filtra) ---------- */
 function ranking(k){
  const recs=recsOf(k,"fono"),rows=fromGroup(group(recs,fonoKey),x=>x==="__none__"?"Sem fonoaudióloga":x).sort(byA),T=aggAll(recs),geral=T.ag?taxaOf(T):null;
- const tr=rows.map((r,i)=>`<tr data-fono="${esc(r.key)}" class="${fFono===r.key?"sel":""}" tabindex="0" data-tip="${TT(r.name,pctTxt(r.tx)+" de comparecimento",ofTxt(r.comp,r.a,"agendamentos"),"Aguardando "+r.pend+" · faltaram "+r.falt+" · desmarcaram "+r.desm+". Verde = acima ou igual à média ("+pctTxt(geral)+"); vermelho = abaixo. "+(fFono===r.key?"Clique para tirar o filtro.":"Clique para filtrar."))}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.a}</td><td>${r.comp}</td><td class="${r.tx==null?"na":r.tx>=geral?"ok":"bad"}">${pctTxt(r.tx)}</td></tr>`).join("");
+ const tr=rows.map((r,i)=>`<tr data-fono="${esc(r.key)}" class="${fFono===r.key?"sel":""}" tabindex="0" data-tip="${TT(r.name,pctTxt(r.tx)+" de comparecimento",ofTxt(r.comp,r.a,"agendamentos"),"Aguardando "+r.pend+" · no-show "+r.falt+" · desmarcaram "+r.desm+". Verde = acima ou igual à média ("+pctTxt(geral)+"); vermelho = abaixo. "+(fFono===r.key?"Clique para tirar o filtro.":"Clique para filtrar."))}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.a}</td><td>${r.comp}</td><td class="${r.tx==null?"na":r.tx>=geral?"ok":"bad"}">${pctTxt(r.tx)}</td></tr>`).join("");
  return CARD("Ranking por fonoaudióloga",rows.length?`<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Fonoaudióloga</th><th>Agend.</th><th>Realiz.</th><th>% Comp.</th></tr></thead><tbody>${tr}</tbody><tfoot><tr><td></td><td>Total</td><td>${T.ag}</td><td>${T.comp}</td><td>${pctTxt(geral)}</td></tr></tfoot></table></div>`:`<p class="empty">Sem agendamentos com este filtro.</p>`,fFono?`<button type="button" class="rng" style="border:0;cursor:pointer;padding:4px 9px;font-size:12.5px;color:#1D5FBF" data-clear="fono">✕ limpar</button>`:"")}
 
 /* ---------- 8. pizzas: canais, qualidade, resultado das consultas ---------- */
@@ -634,7 +638,7 @@ function cmp(){
  const now=new Date(),ms=monthsOf(year).filter(m=>hasData(m.k)).sort((x,y)=>x.mo-y.mo),cs=ms.map(m=>calc(m.k,true));
  const open=m=>now.getFullYear()===m.y&&now.getMonth()===m.mo;
  const pies=ms.map((m,i)=>{const c=cs[i],seg=statusSeg(c);return CARD(m.label+" "+m.y+(open(m)?" <small>(até hoje)</small>":""),c.ag?donut(seg.map(([n,key,v])=>({n,v,c:SC[key][1],t:SC[key][2],tip:TT(m.label+" · "+n,v,f1(pct(v,c.ag))+" ("+ofTxt(v,c.ag,"agendamentos")+")","")})),c.ag,f1(c.taxa),"comparecimento"):`<p class="empty">Sem agendamentos.</p>`)}).join("");
- const L=[["Leads gerados pelo tráfego",c=>c.meta+c.form+c.goog],["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
+ const L=[["Leads gerados pelo tráfego",c=>c.meta+c.form+c.goog],["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["No-show",c=>c.falt],["No-show (% dos agendamentos)",c=>f1(pct(c.falt,c.ag))],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
  const isZ=v=>v===0||v==="0%"||v==="—";
  const tb=`<div class="tw"><table class="tb"><thead><tr><th></th><th>Indicador</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr style="cursor:default"><td></td><td>${r[0]}</td>${cs.map(c=>{const v=r[1](c);return `<td class="${isZ(v)?"na":""}">${v}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="foot">Mês em andamento tem consultas aguardando, o que reduz a taxa parcial. O filtro de unidade não se aplica ao comparativo.</p>`;
  return `<div class="dash"><div class="row r3c">${pies}</div>${CARD("Indicadores por mês",tb)}${NOTES}</div>`}
