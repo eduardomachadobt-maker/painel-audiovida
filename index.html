@@ -4,337 +4,236 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* =====================================================================
-   PAINEL SDR · AUDIOVIDA — camada visual
-   Só apresentação: nenhuma classe, ID ou atributo usado pelo JavaScript foi renomeado.
+   PAINEL SDR · AUDIOVIDA — layout "dashboard" (v3)
+   Só apresentação: cálculos, fontes de dados e sincronização são os mesmos.
    ===================================================================== */
 :root{
- --navy:#1F5C85;--navy2:#0F3F5E;--teal:#3FB3AD;--teal2:#127F79;--gray:#5A5E5F;
- --bg:#EEF3F6;--card:#fff;--line:#E3EAEF;--line2:#EDF2F5;--mut:#5F6B73;--ink:#16252F;--soft:#F6F9FB;
- --comp:#2E9E7A;--teste:#3B7DD8;--falt:#D9534F;--desm:#E9A23B;--pend:#A7B3B8;--meta:#1F5C85;--goog:#3FB3AD;
- --r:16px;--r-sm:11px;
- --sh:0 1px 2px rgba(15,63,94,.06),0 6px 18px -10px rgba(15,63,94,.16);
- --sh-h:0 2px 4px rgba(15,63,94,.07),0 14px 30px -14px rgba(15,63,94,.26);
- --ff:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --bg:#F3F5F8;--card:#fff;--line:#E4E8EE;--line2:#EFF2F6;--ink:#1B2A3A;--mut:#5B6776;--zero:#A0AAB6;
+ --navy:#16365C;--blue:#2F80ED;--blue2:#9CC3F5;--gray:#C4CAD3;
+ --comp:#27AE60;--falt:#E5484D;--desm:#F2994A;--pend:#A0AAB6;--teste:#7B4FD6;--compra:#2F80ED;--nao:#E5484D;--nr:#F2C94C;
+ --r:10px;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+ --ff:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--ff);font-size:15px;line-height:1.45;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
- background-image:linear-gradient(180deg,rgba(31,92,133,.07) 0,rgba(31,92,133,0) 340px);background-repeat:no-repeat}
-main{max-width:1280px;margin:0 auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:18px}
-button,select,input{font-family:inherit}
+body{margin:0;font-family:var(--ff);font-size:14px;line-height:1.45;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 36px;display:flex;flex-direction:column;gap:14px}
 
-/* ---------- cabeçalho ---------- */
-.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;box-shadow:var(--sh);position:relative;overflow:hidden}
-.top:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--teal))}
-.brand{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-width:0}
-/* o arquivo do logo é 16:9 com muita margem branca: o recorte mostra só a marca, sem distorcer */
-.logo{height:38px;width:168px;max-width:46vw;object-fit:cover;object-position:50% 51%;display:block;flex:none}
-.brand h1{font-size:14.5px;margin:0;color:var(--navy2);font-weight:650;letter-spacing:-.005em;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap;line-height:1.2}
-.ctl{flex:1 1 520px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px;min-width:0}
-.tabrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.tabs{display:inline-flex;background:#EAF1F5;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap;max-width:100%}
-.tabs button{border:0;background:none;padding:6px 13px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:550;color:var(--mut);cursor:pointer;transition:background .15s,color .15s}
-.tabs button:hover{color:var(--navy);background:rgba(255,255,255,.7)}
-.tabs button.on{background:var(--navy);color:#fff;box-shadow:0 1px 2px rgba(15,63,94,.25)}
-.tabs button[data-t="cmp"]{color:var(--teal2)}
-.tabs button[data-t="cmp"].on{background:var(--teal2);color:#fff}
-.yr{font:inherit;font-size:13px;font-weight:650;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 30px 7px 14px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%231F5C85' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
-.yr:hover{border-color:#C9D7E0}
-.sync{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;font-size:12px;color:var(--mut);justify-content:flex-end;text-align:right;max-width:100%;min-width:0}
-.syncmsg{display:flex;flex-direction:column;gap:0;align-items:flex-end;min-width:0;line-height:1.3;color:var(--ink);font-weight:500}
-.syncmsg small{font-size:11px;color:var(--mut);font-weight:400;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---------- cabeçalho com filtros ---------- */
+.hd{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+.hd-t{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{height:38px;width:150px;object-fit:cover;object-position:50% 51%;display:block;flex:none}
+.hd-t h1{margin:0;font-size:25px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.hd-t p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.hd-f{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.flt{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px 8px;min-width:0}
+.flt>span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.flt>span:after{content:"";width:13px;height:13px;background:#6B7787;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 3H2l8 9.46V19l4 2v-8.54z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 3H2l8 9.46V19l4 2v-8.54z'/></svg>") center/contain no-repeat}
+.yr,#unit{font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:#fff;border:1px solid #D5DBE3;border-radius:6px;height:30px;padding:0 28px 0 9px;cursor:pointer;appearance:none;-webkit-appearance:none;min-width:0;max-width:100%;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%235B6776' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 9px center}
+#year{width:90px}.yr.mes{width:165px}#unit{width:190px}
+#unit.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,128,237,.15)}
+.tabs.dd{display:block}
+.sync{display:flex;align-items:center;gap:8px;padding:0 0 4px 6px}
+.syncmsg{display:flex;flex-direction:column;line-height:1.3;font-size:12px;color:var(--mut);max-width:120px}
+.syncmsg small{display:none}
 .syncmsg.bad,.syncmsg.bad small{color:#B3261E}
-.dot{width:9px;height:9px;border-radius:50%;background:#A7B3B8;display:inline-block;flex:none;box-shadow:0 0 0 3px rgba(167,179,184,.22)}
-.dot.ok{background:#2E9E7A;box-shadow:0 0 0 3px rgba(46,158,122,.18)}
-.dot.load{background:#E9A23B;box-shadow:0 0 0 3px rgba(233,162,59,.2);animation:pl 1s infinite}
-.dot.err{background:#D9534F;box-shadow:0 0 0 3px rgba(217,83,79,.2)}
+.dot{width:8px;height:8px;border-radius:50%;background:#A0AAB6;flex:none}
+.dot.ok{background:#27AE60}.dot.load{background:#F2994A;animation:pl 1s infinite}.dot.err{background:#E5484D}
 @keyframes pl{50%{opacity:.35}}
-.refresh{flex:none;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:6px 13px 6px 30px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;
- background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='%231F5C85' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><path d='M21 3v5h-5'/></svg>");background-repeat:no-repeat;background-position:12px center}
-.refresh:hover{background-color:var(--navy);color:#fff;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><path d='M21 3v5h-5'/></svg>")}
-.yr:focus-visible,.tabs button:focus-visible,.ur:focus-visible,.refresh:focus-visible,#unit:focus-visible,.rng button:focus-visible,.ib:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.refresh{flex:none;width:34px;height:34px;border:1px solid #D5DBE3;background:#fff;border-radius:8px;cursor:pointer;font-size:0;
+ background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%232F80ED' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><path d='M21 3v5h-5'/></svg>") center no-repeat}
+.refresh:hover{border-color:var(--blue);background-color:#EEF5FE}
 
-/* ---------- barra de filtro (unidade) ---------- */
-#ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px 8px 14px;box-shadow:0 1px 2px rgba(15,63,94,.04);align-self:flex-start;max-width:100%}
-#ctl label{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center;gap:7px}
-#ctl label:before{content:"";width:14px;height:14px;background:var(--navy);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 3H2l8 9.46V19l4 2v-8.54z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 3H2l8 9.46V19l4 2v-8.54z'/></svg>") center/contain no-repeat}
-#unit{font-family:inherit;font-size:14px;font-weight:500;padding:7px 34px 7px 12px;border:1px solid var(--line);border-radius:9px;background:#F8FBFC;color:var(--ink);min-width:240px;max-width:100%;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%231F5C85' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
-#unit:hover{border-color:#C9D7E0}
+/* ---------- filtros ativos ---------- */
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.chips b{color:var(--ink)}
+.chips span.c{display:inline-flex;align-items:center;gap:4px;background:#EAF2FE;color:#1D5FBF;border-radius:999px;padding:3px 4px 3px 11px;font-weight:600}
+.chips button{border:0;background:#fff;border-radius:999px;cursor:pointer;font:inherit;font-size:12.5px;color:#1D5FBF;min-width:24px;min-height:24px}
+.chips .all{border:1px solid #CFDCEE;padding:3px 11px}
+.chips button:hover{background:var(--blue);color:#fff}
 
-/* ---------- estrutura e títulos de seção ---------- */
-.sec{display:flex;flex-direction:column;gap:18px;min-width:0}
-.sec h3,.card h3{font-size:15.5px;margin:0;font-weight:650;color:var(--navy2);letter-spacing:-.005em}
-.sec h3 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
-.stitle{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--navy);font-weight:700;margin:10px 0 -4px}
-.stitle:before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--teal),var(--navy));flex:none}
-.stitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#D3DFE7,rgba(211,223,231,0))}
+/* ---------- conteúdo ---------- */
+#app{min-height:60vh}
+#app.fx{animation:fx .25s ease-out}
+@keyframes fx{from{opacity:.4}to{opacity:1}}
+.dash{display:flex;flex-direction:column;gap:14px}
+.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.row{display:grid;gap:14px;align-items:stretch}
+.r3{grid-template-columns:1fr 1.25fr 1fr}
+.r3b{grid-template-columns:1.2fr 1fr 1.1fr}
+.r3c{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1180px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}.r3,.r3b,.r3c{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:first-child,.r3b>:first-child{grid-column:1/-1}}
+@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}}
 
-/* ---------- cartões base ---------- */
-.tile,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px;min-width:0}
-.card{gap:14px}
-.kpi-label{font-size:13px;color:var(--mut)}
-.mut{color:var(--mut);font-size:12.5px;line-height:1.55;margin:0}
-.n{font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* cartão de indicador */
+.k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:default}
+.k-h{display:flex;align-items:center;gap:10px}
+.k-i{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.k-i svg{width:19px;height:19px}
+.k-l{font-weight:700;font-size:13.5px;line-height:1.25;color:var(--ink)}
+.k-v{font-size:28px;font-weight:700;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1;margin-top:2px}
+.k-v small{font-size:.62em;font-weight:500;color:var(--mut);margin-left:2px;letter-spacing:0}
+.k.z .k-v,.k.z .k-v small{color:var(--zero)}
+.k-d{font-size:11.5px;font-weight:400;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-d b{font-weight:500}
+.k-d .ar{font-style:normal;font-size:.68em;margin-right:3px;position:relative;top:-.12em}
+.up{color:#2A7F56}.dn{color:#BF484C}.eq{color:var(--mut)}
 
-/* ---------- 1. indicadores principais ---------- */
-.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media(max-width:1020px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.pgrid{grid-template-columns:1fr}}
-.pri{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px 18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
-.pri:hover{box-shadow:var(--sh-h);transform:translateY(-1px)}
-.pri:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c,var(--navy))}
-.pri .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pri .kpi-label{display:inline-flex;align-items:center;gap:9px;font-weight:650;color:var(--ink);font-size:12px;letter-spacing:.06em;text-transform:uppercase;line-height:1.25}
-.pri .kpi-label:before{content:"";flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--c) 12%,#fff) var(--ico) center/16px no-repeat}
-.pbig{font-size:clamp(2.3rem,4.6vw,3rem);font-weight:750;line-height:1;letter-spacing:-.03em;color:var(--c,var(--navy));font-variant-numeric:tabular-nums;cursor:help}
-.pri .mut{font-size:12.5px}
-.p1{--c:var(--navy);--ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F5C85' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>")}
-.p2{--c:var(--comp);--ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E9E7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='m16 11 2 2 4-4'/></svg>")}
-.p3{--c:#2A9F99;--ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A9F99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 5 5 19'/><circle cx='6.5' cy='6.5' r='2.5'/><circle cx='17.5' cy='17.5' r='2.5'/></svg>")}
-.p4{--c:#127F79;--ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23127F79' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'/></svg>")}
-.pbar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden;display:flex;margin-top:auto}
-.pbar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
-.ib{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);font:600 11.5px/1 Georgia,serif;font-style:italic;cursor:pointer;padding:0;transition:all .15s}
-.ib:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+/* cartão de gráfico */
+.cd{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cd-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.cd-h h3{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+.cd-h h3 small{font-weight:500;color:var(--mut);font-size:13px}
+.foot{margin:auto 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}
+.foot b{color:var(--ink)}
+.empty{color:var(--zero);font-size:13.5px;margin:auto 0;text-align:center;padding:30px 0}
+.lgd{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
+.lgd span{display:inline-flex;align-items:center;gap:5px}
+.lgd i{width:10px;height:10px;border-radius:2px}
 
-/* ---------- consultas e comparecimento ---------- */
-.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-@media(min-width:760px){.status{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:340px){.hero,.status{grid-template-columns:1fr}}
-.tile.st{position:relative;padding:16px 18px 16px 22px;gap:4px;overflow:hidden}
-.tile.st:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
-.tile.st .kpi-label{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
-.tile.st .mid{color:var(--ink)}
-.c-comp{--c:var(--comp)}.c-falt{--c:var(--falt)}.c-desm{--c:var(--desm)}.c-pend{--c:var(--pend)}
-.big{color:var(--navy);font-size:2.5rem;font-weight:750;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-.mid{color:var(--ink);font-size:2.2rem;font-weight:750;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;align-self:flex-start;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:999px;margin-top:4px}
-.tu{background:#E3F6F5;color:#1D7F7A}
-.flag{display:inline-block;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FFF1D6;color:#8A5A00;margin-left:6px;vertical-align:middle;letter-spacing:.01em}
-.flag.ok{background:#DFF5EC;color:#0F6B4D}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:stretch}
-.dcard{align-items:center;text-align:center;justify-content:space-between}
-.dsvg text[font-size="22"]{font-size:19px;letter-spacing:-.03em}
-.dsvg{width:100%;max-width:200px;aspect-ratio:1/1;height:auto;display:block;margin:4px auto}
-.dsvg circle[data-tip]{transition:opacity .15s}
-.dsvg:hover circle[data-tip]{opacity:.55}.dsvg circle[data-tip]:hover{opacity:1}
-.cols{display:flex;align-items:flex-end;justify-content:space-around;gap:14px;height:190px;padding:8px 6px 0;border-bottom:1px solid #D6E1E8;background:repeating-linear-gradient(180deg,transparent 0 46px,var(--line2) 46px 47px)}
-.col{flex:1;max-width:96px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;cursor:pointer}
-.col .v{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.col .b{width:100%;border-radius:8px 8px 2px 2px;min-height:4px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));transition:filter .15s}
-.col:hover .b{filter:brightness(1.08) saturate(1.1)}
-.collab{display:flex;justify-content:space-around;gap:14px;padding:8px 6px 0}
-.collab span{flex:1;max-width:96px;text-align:center;font-size:12px;font-weight:500;color:var(--mut);cursor:pointer}
-.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.legend span{cursor:pointer}
+/* barras verticais */
+.vb{position:relative;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:230px;padding:0 4px;border-bottom:1px solid #CBD3DD;
+ background:repeating-linear-gradient(180deg,transparent 0 45px,var(--line2) 45px 46px)}
+.vc{flex:1;max-width:84px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;border-radius:6px 6px 0 0;cursor:default}
+.vc .vv{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.vc .vbar{width:72%;max-width:56px;min-height:2px;border-radius:3px 3px 0 0;background:var(--blue);transition:height .45s ease,filter .15s}
+.vc:hover .vbar{filter:brightness(1.1)}
+.vc.z .vv{color:var(--zero)}
+.vx{display:flex;justify-content:space-around;gap:10px;padding:6px 4px 0}
+.vx span{flex:1;max-width:84px;text-align:center;font-size:12.5px;color:var(--ink);line-height:1.25;min-width:0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+.vx small{display:block;color:var(--mut);font-size:11px;font-weight:400;line-height:1.35;margin-top:5px}
+.vx small b{display:block;font-size:12.5px;font-weight:400;color:#2F6FCF;font-variant-numeric:tabular-nums}
+.fn .vv{font-size:16px}
+.fn,.fn+.vx{gap:4px}.fn+.vx{padding-top:9px}.fn+.vx span{font-weight:600;-webkit-hyphens:none;hyphens:none;overflow-wrap:normal}
+/* barras agrupadas (agendados x realizados) */
+.gb .vc{flex-direction:row;align-items:flex-end;gap:3px;max-width:96px;cursor:pointer;padding:0 2px}
+.gb .gcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.gb .vbar{width:100%;max-width:24px}
+.gb .vv{font-size:12px;font-weight:600}
+.gb .vc:hover{background:#F4F8FE}
+.gb .vc.sel{background:#EAF2FE}
+.gb .vc.dim{opacity:.4}
+.gb+.vx span{cursor:pointer}
 
-/* ---------- canais de aquisição ---------- */
-.chans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
-.chan{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-width:0}
-.chan>header{padding:13px 20px;color:#fff;font-weight:700;font-size:13px;letter-spacing:.08em;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.chan.meta>header{background:linear-gradient(110deg,var(--navy2),var(--navy))}
-.chan.goog>header{background:linear-gradient(110deg,#2E9F99,#4EC2BC);color:#fff}
-.chan>header small{font-weight:500;opacity:.85;font-size:12px;letter-spacing:0}
-.crow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 20px;border-top:1px solid var(--line2);transition:background .15s}
-.crow:hover{background:var(--soft)}
-.crow:first-of-type{border-top:0}
-.crow .l{display:flex;flex-direction:column;gap:3px;min-width:0}
-.crow .l b{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.crow .v{font-size:2rem;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--cc,var(--navy));cursor:help;line-height:1}
-.chan.goog .crow .v{color:var(--teal2)}
-.crow .v.na{color:#A3AFB6;font-weight:600}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.stat{background:var(--soft);border:1px solid var(--line2);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:5px;min-width:0;cursor:help;transition:border-color .15s,background .15s}
-.stat:hover{background:#fff;border-color:#CFDDE6}
-.stat b{font-size:1.65rem;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy);line-height:1.05}
-.stat span{font-size:12px;color:var(--mut);line-height:1.4}
-.tabs.dd{background:none;border:0;padding:0}.yr.mes{min-width:200px}
-.tf-top{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:28px;align-items:center}
-.tf-hero{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;cursor:help}
-.tf-hero .kpi-label{color:#CFE3EF}.tf-hero .mut{color:#D7E6EF}
-.tf-hero b{font-size:clamp(3rem,7vw,4.2rem);font-weight:780;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-.tf-ch{display:flex;flex-direction:column;gap:14px}
-.tf-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 44px;gap:14px;align-items:center;cursor:help}
-.tf-l{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink,#1d2b33);font-size:14px;flex-wrap:wrap}
-.tf-l i{width:10px;height:10px;border-radius:3px;flex:none}
-.tf-l small{font-weight:500;color:var(--mut);font-size:12px;width:100%;padding-left:18px;margin-top:-4px}
-.tf-b{height:12px;border-radius:999px;background:var(--line2);overflow:hidden}
-.tf-b i{display:block;height:100%;border-radius:999px}
-.tf-row>b{font-size:1.35rem;font-weight:750;text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
-.tf-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line2)}
-.tf-rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:10px}
-.tf-res{flex-direction:column;align-items:flex-start;gap:2px}
-.tf-res{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:12px;background:var(--soft);cursor:help}
-.tf-res b{font-size:1.6rem;font-weight:750;color:var(--teal2);font-variant-numeric:tabular-nums}
-.tf-res span{font-size:13px;color:var(--mut);line-height:1.35}
-.tf-note{margin:12px 0 0;font-size:12px}
-.fv-rows{display:flex;flex-direction:column;gap:12px}
-.fv-row{display:grid;grid-template-columns:minmax(140px,190px) 1fr 52px minmax(130px,170px);gap:14px;align-items:center;cursor:help}
-.fv-l{font-weight:650;font-size:14px;color:var(--ink,#1d2b33)}
-.fv-b{height:26px;border-radius:8px;background:var(--line2);overflow:hidden}
-.fv-b i{display:block;height:100%;border-radius:8px}
-.fv-row>b{font-size:1.45rem;font-weight:760;text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
-.fv-c{font-size:13px;color:var(--mut)}.fv-c b{color:var(--teal2);font-size:14px}
-.fv-x{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding-top:12px;border-top:1px solid var(--line2)}
-.fv-x b{color:var(--navy)}
-@media(max-width:620px){.fv-row{grid-template-columns:1fr 44px;gap:4px 10px}.fv-b{grid-column:1/-1;grid-row:2;height:18px}.fv-c{grid-column:1/-1}}
-@media(max-width:760px){.tf-top{grid-template-columns:1fr;gap:18px}.tf-rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tf-row{grid-template-columns:minmax(120px,1fr) 1.2fr 36px}}
+/* barras horizontais */
+.hb{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-evenly}
+.hr{display:grid;grid-template-columns:minmax(90px,36%) minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:13px;padding:2px 4px;margin:0 -4px;border-radius:6px}
+.hr .hl{text-align:right;color:var(--ink);line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hr .ht{height:18px}
+.hr .ht i{display:block;height:100%;background:var(--blue);border-radius:0 3px 3px 0;min-width:2px;transition:width .45s ease}
+.hr .hv{font-weight:700;font-variant-numeric:tabular-nums}
+.hr.ck{cursor:pointer}.hr.ck:hover{background:#F4F8FE}
+.hr.sel{background:#EAF2FE}.hr.dim{opacity:.45}
+.hr.z .hl,.hr.z .hv{color:var(--zero)}
 
-/* ---------- qualidade ---------- */
-.qhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
-.qbig{font-size:clamp(2.3rem,5vw,3rem);font-weight:750;letter-spacing:-.03em;color:var(--teal2);line-height:1}
-.pbar[style*="16px"]{height:14px!important;border-radius:7px}
-.pbar[style*="16px"] i{border-radius:0;box-shadow:inset -2px 0 0 #fff}
+/* pizza (rosca) */
+.dnw{display:grid;grid-template-columns:minmax(118px,148px) minmax(0,1fr);gap:14px;align-items:center;margin:auto 0}
+.dnw svg{width:100%;height:auto;display:block}
+.dnw circle[data-tip]{transition:opacity .15s;cursor:default}
+.dnw svg:hover circle[data-tip]{opacity:.6}.dnw svg circle[data-tip]:hover{opacity:1}
+.dl{display:flex;flex-direction:column;gap:7px;font-size:13px;min-width:0}
+.dl>div{display:grid;grid-template-columns:11px minmax(0,1fr) auto auto;gap:7px;align-items:center}
+.dl i{width:11px;height:11px;border-radius:2px}
+.dl .n{color:var(--ink);min-width:0}
+.dl .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.dl .p{color:var(--mut);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;text-align:right;min-width:42px}
+.dl .n{line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl .z,.dl .z .v,.dl .z .n{color:var(--zero)}
 
-/* ---------- unidade filtrada ---------- */
-.unitbox{border:1px solid #BFE5E2;border-radius:var(--r);padding:18px;background:linear-gradient(180deg,#F1FAF9,#fff 60%);display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
-.unitbox .tile{box-shadow:none;background:#fff}
-.fchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#EAF7F6;border:1px solid #BFE5E2;border-radius:12px;padding:10px 12px;font-size:13px}
-.fchips>span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #CFE9E6;border-radius:999px;padding:3px 4px 3px 11px;font-weight:500}
-.fchips button{border-radius:999px;background:#fff;color:var(--navy);padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--line)}
-.fchips>span button{padding:2px 7px;border:0;background:#EEF4F7}
-.fchips button:hover{background:var(--navy);color:#fff}
+/* percentuais em etiqueta: resultado das consultas, canais e qualidade */
+.bdg .dl>div{grid-template-columns:11px minmax(0,1fr) minmax(24px,auto) 46px;gap:7px}
+.bdg .dl .p{min-width:0;width:46px;padding:0 5px;border-radius:4px;background:#F2F4F7;color:#5B6776;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap}
+.bdg .dl .z .p{color:var(--mut)}
 
-/* ---------- curva ---------- */
-.rng{display:flex;gap:4px;flex-wrap:wrap;background:#EEF4F7;border-radius:999px;padding:3px;align-self:flex-start}
-.rng button{border:0;background:transparent;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:550;cursor:pointer;color:var(--mut);font-family:inherit}
-.rng button:hover{color:var(--navy)}
-.rng button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,63,94,.15)}
-svg{max-width:100%}
+/* curva */
+.rng{display:inline-flex;gap:2px;background:#EEF2F6;border-radius:6px;padding:2px}
+.rng button{border:0;background:transparent;padding:4px 9px;border-radius:5px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--mut)}
+.rng button.on{background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+#cvbox{min-height:230px}
+#cv{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
 svg text{font-family:inherit;pointer-events:none}
-#cv{display:block;width:100%;max-width:980px;margin:0 auto;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;background:linear-gradient(180deg,#FBFDFE,#fff);border-radius:10px}
 
-/* ---------- tooltip ---------- */
-#tip{position:fixed;z-index:50;display:none;background:rgba(15,46,68,.97);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.5;max-width:min(290px,calc(100vw - 16px));pointer-events:none;box-shadow:0 10px 28px -6px rgba(10,30,45,.45);border:1px solid rgba(255,255,255,.08)}
-#tip b{display:block;font-size:13px;font-weight:650;margin-bottom:3px;color:#BFEDEA}
+/* ranking */
+.tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tb th{background:var(--navy);color:#fff;font-weight:600;font-size:12.5px;padding:8px 9px;text-align:right;white-space:nowrap}
+.tb th:nth-child(-n+2),.tb td:nth-child(-n+2){text-align:left}
+.tb td{padding:7px 9px;border-bottom:1px solid var(--line2);text-align:right}
+.tb td:first-child{color:var(--mut);width:24px}
+.tb tbody tr{cursor:pointer}
+.tb tbody tr:hover td{background:#F4F8FE}
+.tb tbody tr.sel td{background:#EAF2FE;font-weight:600}
+.tb .ok{background:#F1F9F4;color:#2A7F56;font-weight:500}
+.tb .bad{background:#FDF3F3;color:#BF484C;font-weight:500}
+.tb .na{color:var(--zero)}
+.tb tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;background:#F7F9FB}
+.tw{overflow-x:auto}
 
-/* ---------- avisos e notas ---------- */
+/* notas */
+.notes{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.notes summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--navy);font-size:14px}
+.notes .nb{padding:0 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:720px){.notes .nb{grid-template-columns:1fr}}
+.notes .card{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;background:#FAFBFC}
+.notes h3{margin:0 0 6px;font-size:14px;color:var(--navy)}
+.notes ul{margin:0;padding-left:18px;color:#334155;font-size:13.5px;line-height:1.6}
+.notes .mut{color:#334155;font-size:13.5px;margin:0;line-height:1.6}
 .err{color:#B00020;padding:20px;background:#fff;border-radius:var(--r);border:1px solid #F3C7C4}
-.warn{background:#FFFAF0;border-color:#F3E2C0}
-.warn h3{color:#7A5200}
-.warn .mut{color:#6B4E00}
-.info{background:#F3F8FC;border-color:#DCE8F1}
-.info ul{margin:0;padding-left:18px;color:#33414A;font-size:12.5px;line-height:1.65}
-.info li{margin:2px 0}
-.info li::marker{color:var(--teal)}
-.dezb{background:#fff;border:1px solid #F0DDB4;border-left:4px solid #E8A33D;border-radius:var(--r-sm);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:#6B4E00;box-shadow:var(--sh)}
-.dezb>b{flex-basis:100%;font-weight:650}
-.dezb .it{display:inline-flex;gap:6px;align-items:center;background:#FFF8EA;border:1px solid #F2E1BC;border-radius:8px;padding:4px 10px;font-size:12px;color:#5A4300}
-.dezb .it i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:#8A5A00}
+.msg{background:#F5F9FF;border:1px solid #D7E6FB;border-radius:var(--r);padding:12px 16px;font-size:13.5px;color:#1F3B5C}
 
-/* ---------- tabelas ---------- */
-.tw{overflow-x:auto;max-width:100%;border:1px solid var(--line2);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{padding:10px 14px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--mut);font-weight:650;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;background:var(--soft);position:sticky;top:0}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:#F8FBFC}
-.tw td:first-child{font-weight:500;color:var(--ink)}
-tr[data-unit]{cursor:pointer}
-tr[data-unit]:hover{background:#F1F8F8}
-tr.sel{background:#E3F6F5;font-weight:600}
-.rtab{width:100%;border-collapse:collapse;font-size:14.5px}
-.rtab th{font-size:11.5px;font-weight:650;color:var(--mut);text-align:left;padding:9px 0;border-bottom:1px solid var(--line);white-space:normal;background:none;position:static}
-.rtab td{padding:10px 0;border-bottom:1px solid var(--line2);text-align:left;white-space:normal;color:var(--ink)}
-.rtab tbody tr:hover td{background:none}
-.rtab .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:16px;font-weight:600}
-.rtab tbody tr:last-child td{border-bottom:0}
-.rtab tr.tt td{font-weight:700;color:var(--navy2);border-top:1px solid var(--line)}
+/* esqueleto de carregamento */
+.sk{background:linear-gradient(90deg,#E6EAF0 25%,#F2F4F7 50%,#E6EAF0 75%);background-size:200% 100%;animation:sh 1.3s infinite linear;border-radius:var(--r)}
+@keyframes sh{to{background-position:-200% 0}}
+.skk{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.skk .sk{height:118px}
+.skr{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;margin-top:14px}.skr .sk{height:300px}
+@media(max-width:720px){.skk{grid-template-columns:1fr 1fr}.skr{grid-template-columns:1fr}}
 
-/* ---------- análise: barras, unidades ---------- */
-.h17{font-size:15.5px!important;font-weight:650;color:var(--navy2)!important;margin:0}
-.d14{font-size:13.5px;color:var(--mut);line-height:1.55;margin:0}
-.d14.nt{margin-top:2px;background:#FFF8EA;border:1px solid #F2E1BC;border-radius:10px;padding:8px 11px;color:#6B4E00;font-size:12.5px}
-.stk{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden}
-.stk i{display:block;height:100%}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-@media(max-width:760px){.g2{grid-template-columns:1fr}}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
-.bars2{display:flex;flex-direction:column;gap:2px}
-.brow{display:grid;grid-template-columns:minmax(80px,34%) 1fr 34px;gap:14px;align-items:center;font-size:14px;padding:7px 8px;cursor:pointer;border-radius:9px;transition:background .15s,opacity .15s}
-.brow:hover{background:var(--soft)}
-.brow.sel{background:#E3F6F5;box-shadow:inset 3px 0 0 var(--teal)}.brow.dim{opacity:.45}
-.brow:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.bn{line-height:1.25;font-weight:500}
-.btk{height:8px;border-radius:999px;background:var(--line2);overflow:hidden}
-.btk i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#2D78A8);border-radius:999px}
-.brow.sel .btk i{background:linear-gradient(90deg,var(--teal2),var(--teal))}
-.bc{text-align:right;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
-/* demanda por unidade: nome (+ leads) | barra de situação dos agendamentos | % de comparecimento */
-.ugrid{display:flex;flex-direction:column;margin:0 -16px}
-.ur{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr) 132px;align-items:center;gap:28px;padding:16px;border-radius:12px;cursor:pointer;transition:background .18s,box-shadow .18s}
-.ur+.ur::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line);transition:opacity .18s}
-.ur:hover{background:var(--soft)}
-.ur.sel{background:#EFF9F8;box-shadow:inset 0 0 0 1px rgba(63,179,173,.55),inset 4px 0 0 var(--teal)}
-.ur:hover::before,.ur:hover+.ur::before,.ur.sel::before,.ur.sel+.ur::before{opacity:0}
-.ur .un{min-width:0}
-.ur .nm{display:block;font-weight:650;font-size:15.5px;line-height:1.3;letter-spacing:-.01em;color:var(--navy2);transition:color .18s}
-/* seta: indica que a unidade é clicável */
-.ur .nm::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border:solid #9FB0BB;border-width:1.5px 1.5px 0 0;transform:translateY(-1px) rotate(45deg);transition:transform .18s,border-color .18s}
-.ur:hover .nm,.ur.sel .nm{color:var(--teal2)}
-.ur:hover .nm::after,.ur.sel .nm::after{border-color:var(--teal2);transform:translate(3px,-1px) rotate(45deg)}
-.ur .un small{display:block;margin-top:3px;font-size:12px;color:var(--mut)}
-.ub{min-width:0;display:flex;flex-direction:column;gap:8px}
-.sbar{display:flex;height:12px;border-radius:999px;background:#E9EDF0;overflow:hidden;gap:2px}
-.sbar i{display:block;height:100%}
-.ucap{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);line-height:18px}
-.ucap span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.ucap span:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--d)}
-.ucap b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.ucap .tot{color:var(--navy2)}.ucap .tot:before{display:none}
-.uc{text-align:right;font-weight:800;color:var(--comp);font-variant-numeric:tabular-nums;font-size:28px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
-.uc.na{color:#B5C0C6}
-.uc small{display:block;font-weight:600;color:var(--mut);font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
-.ulg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin:2px 0 6px}
-.ulg span{display:inline-flex;align-items:center;gap:6px}
-.ulg i{width:10px;height:10px;border-radius:3px;background:var(--d)}
-.ugrid+p.mut{font-size:11.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:12px}
+/* tooltip */
+#tip{position:fixed;z-index:70;display:none;background:#14263B;color:#fff;border-radius:8px;padding:9px 12px;font-size:12.5px;line-height:1.5;max-width:min(290px,calc(100vw - 16px));pointer-events:none;box-shadow:0 10px 24px -6px rgba(10,30,45,.45)}
+#tip b.tt-t{display:block;font-size:13px;font-weight:650;color:#BFD9FB;margin-bottom:2px}
+#tip .tt-v{font-size:18px;font-weight:750;line-height:1.25}
+#tip .tt-d{color:#C9D6E0;margin-top:3px}
 
-/* ---------- responsivo ---------- */
-@media(max-width:900px){.ur{grid-template-columns:150px minmax(0,1fr) 104px;gap:18px}.top{justify-content:center}.ctl{justify-content:center}.tabrow,.sync{justify-content:center}.syncmsg{align-items:center;text-align:center}}
-@media(max-width:620px){
- main{padding:10px 12px 28px;gap:14px}
- /* cabeçalho em grade: marca / meses / ano + sincronização (os elementos e IDs são os mesmos) */
- .top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 8px;align-items:center;padding:12px}
- .ctl,.tabrow,.sync{display:contents}
- .brand{grid-column:1/-1;justify-content:center;gap:12px}
- .brand h1{font-size:13.5px;padding-left:12px;white-space:normal}
- .logo{height:32px;width:142px}
- .tabs{grid-column:1/-1;grid-row:2;display:flex;width:100%;flex-wrap:nowrap}
- .tabs.dd .yr.mes{width:100%;min-width:0}
- .tabs button{flex:1 1 0;padding:7px 4px;font-size:13px;white-space:nowrap}
- #year{grid-row:3;grid-column:1}
- #dot{grid-row:3;grid-column:2}
- #st{grid-row:3;grid-column:3;align-items:flex-start;text-align:left;font-size:11.5px}
- #rf{grid-row:3;grid-column:4;font-size:12px;padding:6px 10px 6px 27px;background-position:10px center}
- .syncmsg small{white-space:normal;max-width:none}
- #ctl{align-self:stretch}#unit{width:100%;min-width:0;flex:1}
- .tile,.card,.pri{padding:15px}
- .crow{padding:13px 15px}.crow .v{font-size:1.7rem}
- .mid{font-size:1.85rem}.big{font-size:2.1rem}
- .ugrid{margin:0 -12px}.ur{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n c" "b b";gap:8px 12px;padding:14px 12px}.ur+.ur::before{left:12px;right:12px}.ur .un{grid-area:n}.ur .ub{grid-area:b}.ur .uc{grid-area:c;font-size:23px}.uc small{margin-top:3px}
- .cols{gap:8px}.collab{gap:8px}
- th,td{padding:9px 10px}
+@media(max-width:720px){
+ .wrap{padding:10px 10px 28px;gap:10px}
+ .hd{padding:12px}
+ .logo{height:30px;width:120px}
+ .hd-t h1{font-size:20px}.hd-t p{font-size:13px}
+ .hd-f{width:100%;display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px}
+ #ctl{grid-column:1/-1;grid-row:2}
+ .sync{grid-column:3;grid-row:1;padding:0}
+ #st{display:none}
+ #year,.yr.mes,#unit{width:100%}
+ .k-v{font-size:23px}
+ .dnw{grid-template-columns:120px minmax(0,1fr)}
+ .vb{height:200px;gap:4px}.vx{gap:4px}.vx span{font-size:12px}
+ .tb th,.tb td{padding:7px 5px}.tb th{white-space:normal;font-size:12px}.tb{font-size:12.5px}
+ .hd-f{grid-template-columns:100px minmax(0,1fr) auto}
+ .dnw{grid-template-columns:1fr;justify-items:center}.dnw svg{max-width:170px}.dl{width:100%}
 }
+@media(max-width:440px){.k-i{display:none}.k{padding:12px 10px}.k-l{font-size:13px}.k-d{font-size:11px;letter-spacing:-.01em;margin:0 -4px}
+ .fn,.fn+.vx{gap:2px;padding-left:0;padding-right:0}.fn+.vx span{font-size:10.5px;letter-spacing:-.01em}.fn+.vx small{font-size:10.5px}.fn+.vx small b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#app.fx,.sk,.dot.load{animation:none}*{transition:none!important}}
 </style></head><body>
-<main>
-<header class="top">
- <div class="brand">
+<div class="wrap">
+<header class="hd">
+ <div class="hd-t">
   <img class="logo" alt="Audiovida soluções auditivas" src="Logo%20(1).png" onerror="this.onerror=function(){this.onerror=function(){this.style.display='none'};this.src='Logo.png'};this.src='Logo_1.png'">
-  <h1>Painel SDR · Audiovida</h1>
+  <div><h1>Painel SDR</h1><p id="sub">Acompanhamento de leads, agendamentos e consultas</p></div>
  </div>
- <div class="ctl">
-  <div class="tabrow"><select id="year" class="yr" aria-label="Ano"></select><div class="tabs" id="tabs"></div></div>
-  <div class="sync" role="status" aria-live="polite"><span class="dot" id="dot"></span><span class="syncmsg" id="st">carregando…</span><button type="button" class="refresh" id="rf">Atualizar agora</button></div>
+ <div class="hd-f">
+  <div class="flt"><span>Ano</span><select id="year" class="yr" aria-label="Ano"></select></div>
+  <div class="flt"><span>Mês</span><div class="tabs" id="tabs"></div></div>
+  <div class="flt" id="ctl"><span>Unidade</span><select id="unit" aria-label="Unidade"><option value="">Todas as unidades</option></select></div>
+  <div class="sync" role="status" aria-live="polite"><span class="dot" id="dot"></span><span class="syncmsg" id="st">carregando…</span><button type="button" class="refresh" id="rf" title="Atualizar agora">Atualizar agora</button></div>
  </div>
 </header>
-<div id="ctl"><label for="unit">Unidade:</label><select id="unit"><option value="">Todas as unidades</option></select></div>
-<div id="app"></div>
-</main>
-<div id="tip"></div>
+<div id="app" aria-busy="true"><div class="skk"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="skr"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+</div>
+<div id="tip" role="tooltip"></div>
 <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQj0nUuuN100lJWxfnJmD9E33Q79MNiHBHaLXV9Wwtx2yf3biD_EkuFvHJO5qQdeGgcRr4uetl_fdme/pub?gid=1632344748&single=true&output=csv";
 /* SINCRONIZAÇÃO. LIVE_URL = endereço do Apps Script (ver instruções): atualiza em poucos segundos.
@@ -443,34 +342,6 @@ const OG=s=>{s=String(s||"").trim().toLowerCase();if(!s)return"nd";if(/form/.tes
 const TBK=s=>{s=String(s||"").toUpperCase();return /AGUARD/.test(s)?"agu":/COMPRA/.test(s)?"compra":/TESTE/.test(s)?"teste":/RELACIONADO/.test(s)?"nr":"nao"};
 const TBSEG=[["compra","Compra efetivada","var(--comp)","compraram o aparelho"],["teste","Em teste","var(--teste)","estão testando o aparelho"],["nao","Não efetivada","var(--falt)","não fecharam a compra"],["nr","Não relacionado","var(--pend)","vieram por outro motivo (audiometria, protetor, só avaliação)"],["agu","Aguardando resultado","#C9D3D7","consulta feita, resultado ainda não lançado"]];
 const tbOf=k=>{const t={compra:0,teste:0,nao:0,nr:0,agu:0};TB.filter(r=>r.k===k&&(!unit||r.unit===unit)&&(!fFono||(fFono==="__none__"?!r.fono:r.fono===fFono))).forEach(r=>t[r.t]+=r.n);return t};
-function tabResult(k){
- const all=TB.filter(r=>r.k===k);if(!all.length)return"";
- const t=tbOf(k);const tot=t.compra+t.teste+t.nao+t.nr+t.agu;
- let h=`<div class="stitle">Resultado das consultas realizadas</div>`;
- if(!tot)return h+`<div class="card"><p class="mut">Sem resultados lançados com este filtro.</p></div>`;
- h+=`<div class="status">${TBSEG.filter(([key])=>key!=="agu"||t.agu>0).map(([key,lab,cor,sub])=>`<div class="tile st" style="--c:${cor}" data-tip="${TIP(lab,t[key]+" de "+tot+" consultas realizadas",f1(pct(t[key],tot))+" do total")}"><span class="kpi-label">${lab}</span><span class="mid">${t[key]}</span><span class="mut">${sub}</span></div>`).join("")}</div>`;
- const segs=TBSEG.filter(([key])=>t[key]>0).map(([key,,cor])=>`<i style="flex:${t[key]};background:${cor}"></i>`).join("");
- const cap=`<span class="tot"><b>${tot}</b>&nbsp;consulta${tot>1?"s":""} realizada${tot>1?"s":""}</span>`+TBSEG.filter(([key])=>t[key]>0).map(([key,lab,cor])=>`<span style="--d:${cor}"><b>${f1(pct(t[key],tot))}</b> ${lab.toLowerCase()}</span>`).join("");
- const nota=fOrig?" O filtro de origem não se aplica a esta seção.":"";
- return h+`<div class="card"><div class="ub"><div class="sbar">${segs}</div><div class="ucap">${cap}</div></div><p class="mut">Pacientes agendados pelo SDR que compareceram, pelo mês da consulta, conforme a tabulação da clínica. Responde aos filtros de unidade e fonoaudióloga.${nota}</p></div>`}
-/* ---------- funil de vendas do SDR ----------
-   Leads (mês em que chegaram) → agendamentos e consultas realizadas (mês da consulta) → resultado da tabulação da
-   clínica (em teste e compra efetivada, aba "Tabulação compareceram nov-dez"). Com filtro de unidade/fono/origem,
-   os leads não têm como ser separados e aparecem como "—". */
-function salesFunnel(k){
- const c=calc(k),fil=filtersOn(),t=tbOf(k),leads=c.meta+c.form+c.goog;
- const lan=t.compra+t.teste+t.nao+t.nr,semRes=Math.max(0,c.comp-lan);
- const conv=(a,b,txt)=>b>0?`<span class="fv-c"><b>${f1(pct(a,b))}</b> ${txt}</span>`:`<span class="fv-c"></span>`;
- const st=[
-  ["Leads",fil?null:leads,"var(--navy)",TIP("Leads","Leads que os anúncios entregaram ao SDR no mês (conversas e formulários da Meta + conversões do Google Ads).","É o mesmo número do card “Leads gerados pelo tráfego”.",fil?"Com filtro ativo não aparece: os leads não são separados por unidade, fonoaudióloga ou origem.":"Contado pelo mês em que o lead chegou."),`<span class="fv-c"></span>`],
-  ["Agendamentos",c.ag,"#4F86AE",TIP("Agendamentos","Consultas marcadas pelo SDR, pelo mês da consulta.",fil?"":"Conversão = agendamentos ÷ leads."),fil?`<span class="fv-c"></span>`:conv(c.ag,leads,"dos leads")],
-  ["Consultas realizadas",c.comp,"var(--teal)",TIP("Consultas realizadas","Agendados que compareceram à consulta (status “Compareceu”).","Conversão = consultas realizadas ÷ agendamentos."),conv(c.comp,c.ag,"dos agendamentos")],
-  ["Em teste",t.teste,"var(--teste)",TIP("Em teste","Pacientes que compareceram e estão testando o aparelho, segundo a tabulação da clínica.","Conversão = em teste ÷ consultas realizadas."),conv(t.teste,c.comp,"das consultas")],
-  ["Compras efetivadas",t.compra,"var(--comp)",TIP("Compras efetivadas","Pacientes que compareceram e compraram o aparelho, segundo a tabulação da clínica.","Conversão = compras ÷ consultas realizadas."),conv(t.compra,c.comp,"das consultas")]];
- const mx=Math.max(1,...st.map(s=>s[1]||0));
- const rows=st.map(([lab,v,cor,tip,cv])=>`<div class="fv-row" data-tip="${tip}"><span class="fv-l">${lab}</span><span class="fv-b"><i style="width:${v==null?0:Math.max(v>0?4:0,v/mx*100)}%;background:${cor}"></i></span><b>${v==null?"—":v}</b>${cv}</div>`).join("");
- const extra=[[t.nao,t.nao>1?"não efetivaram a compra":"não efetivou a compra"],[t.nr,t.nr>1?"vieram por outro motivo":"veio por outro motivo"],[semRes,"aguardando resultado da clínica"]].filter(x=>x[0]>0).map(([v,l])=>`<span><b>${v}</b> ${l}</span>`).join("");
- return `<div class="card fv"><div class="fv-rows">${rows}</div>${extra?`<div class="fv-x">Das consultas realizadas, também: ${extra}</div>`:""}<p class="mut tf-note">Leads contam no mês em que chegaram; agendamentos, consultas e resultados contam no mês da consulta. Em teste e compras vêm da tabulação da clínica.${fOrig?" O filtro de origem não se aplica a em teste e compras.":""}</p></div>`}
 const filtersOn=()=>!!(unit||fFono||fOrig);
 const recsOf=(k,skip)=>R.filter(r=>r.k===k&&(skip==="unit"||!unit||r.unit===unit)&&(skip==="fono"||!fFono||(fFono==="__none__"?!r.fono:r.fono===fFono))&&(skip==="orig"||!fOrig||r.og===fOrig));
 const zero=()=>({ag:0,comp:0,falt:0,desm:0,pend:0});
@@ -498,115 +369,6 @@ function calc(k,raw){
   eventos:g("forms_eventos"),comTel:g("forms_com_telefone"),semTel:g("forms_sem_telefone"),
   unicos:g("forms_unicos"),dup:g("forms_duplicados"),simUnicos:g("aud_sim_unicos"),
   oport:meta+goog+form+site,brutos:meta+goog+lig+form+site}}
-
-/* ---------- dicas (mouse e toque) ---------- */
-function hideTip(){$("#tip").style.display="none";const l=$("#cvl");if(l){l.style.display="none";$("#cva").style.display="none";$("#cvc").style.display="none"}}
-function tipAt(lines,x,y){
- const t=$("#tip");t.innerHTML=lines.map((s,i)=>i?`<div>${esc(s)}</div>`:`<b>${esc(s)}</b>`).join("");
- t.style.display="block";
- const w=t.offsetWidth,h=t.offsetHeight;
- let left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2));
- let top=y-h-14;if(top<8)top=y+18;
- t.style.left=left+"px";t.style.top=top+"px"}
-function tipFrom(e){if(!document.body.contains(e.target))return false;const t=e.target.closest&&e.target.closest("[data-tip]");if(!t)return false;tipAt(t.dataset.tip.split("|"),e.clientX,e.clientY);return true}
-document.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")tipFrom(e)});
-document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&e.target.closest&&e.target.closest("[data-tip]"))tipFrom(e)});
-document.addEventListener("pointerout",e=>{if(e.pointerType==="mouse"&&e.target.closest&&e.target.closest("[data-tip]"))hideTip()});
-document.addEventListener("click",e=>{
- if(tipFrom(e))return;
- if(!(e.target.closest&&e.target.closest("#cv")))hideTip()});
-const TIP=(...l)=>esc(l.join("|"));
-
-/* ---------- 1. quatro indicadores principais ---------- */
-function priCards(k){
- const c=calc(k);
- const tAg=TIP("Agendamentos","Consultas marcadas pelo SDR no mês (status “Agendado” nas abas de leads).","Inclui as que ainda não aconteceram, as faltas e as desmarcações.");
- const tRe=TIP("Consultas realizadas","Pacientes agendados que efetivamente compareceram à consulta (status “Compareceu”).");
- const regra=EXCLUIR_DESMARCADOS_NA_TAXA?"Elegíveis = agendamentos do mês menos os desmarcados.":"Elegíveis = todos os agendamentos do mês (faltas, desmarcações e pendentes entram no total).";
- const alt=EXCLUIR_DESMARCADOS_NA_TAXA?`Sem excluir desmarcados seria ${f1(c.taxaAlt)} (${c.comp} ÷ ${c.eligAlt}).`:`Excluindo os desmarcados seria ${f1(c.taxaAlt)} (${c.comp} ÷ ${c.eligAlt}).`;
- const tTx=TIP("Taxa de comparecimento","Fórmula: consultas realizadas ÷ agendamentos elegíveis × 100.",regra,alt);
- const tQ=TIP("Leads qualificados (%)","Leads de formulário que informaram ter exame de audiometria (menos de 1 ano).","Fórmula: leads com audiometria ÷ leads de formulário com resposta válida × 100.","Respostas em branco ou desconhecidas não são contadas nem como qualificadas nem como negativas.");
- const P=(cls,lab,tip,big,sub,extra)=>`<div class="pri ${cls}"><div class="ph"><span class="kpi-label">${lab}</span><button type="button" class="ib" data-tip="${tip}" aria-label="Explicação: ${esc(lab)}">i</button></div><span class="pbig" data-tip="${tip}">${big}</span><span class="mut">${sub}</span>${extra||""}</div>`;
- const bar=(a,b,cor)=>`<div class="pbar"><i style="width:${b>0?Math.min(100,a/b*100):0}%;background:${cor}"></i></div>`;
- return `<div class="pgrid">`+
-  P("p1","Agendamentos",tAg,c.ag,"consultas marcadas pelo SDR no mês")+
-  P("p2","Consultas realizadas",tRe,c.comp,"pacientes que compareceram",bar(c.comp,c.ag,"var(--comp)"))+
-  P("p3","Taxa de comparecimento",tTx,f1(c.taxa),`<span class="n">${c.comp}</span> ÷ <span class="n">${c.elig}</span> agendamentos elegíveis`,bar(c.comp,c.elig,"var(--teal)"))+
-  P("p4","Leads qualificados",tQ,f1(c.qual),`<span class="n">${c.sim}</span> de <span class="n">${c.valid}</span> leads com resposta válida têm audiometria`,bar(c.sim,c.valid,"#127f79"))+
-  `</div>`}
-
-/* ---------- 2. canais de aquisição ---------- */
-function channels(k){
- const c=calc(k);
- const row=(lab,val,tip,sub,na,flag)=>`<div class="crow"><div class="l"><b>${lab}${flag?`<em class="flag">${flag}</em>`:""}<button type="button" class="ib" data-tip="${tip}" aria-label="Explicação: ${esc(lab)}">i</button></b><span class="mut">${sub}</span></div><span class="v${na?" na":""}" data-tip="${tip}">${val}</span></div>`;
- const meta=`<div class="chan meta"><header><span>META ADS</span><small>Facebook e Instagram</small></header>`+
-  row("Conversas iniciadas",c.meta,TIP("Conversas iniciadas (Meta)","Quantidade de conversas iniciadas a partir dos anúncios da Meta, conforme os eventos registrados.","Evento: “Messaging Conversations Started” (WhatsApp ou Messenger)."),"conversas por mensagem iniciadas pelos anúncios")+
-  row("Leads de formulários instantâneos",c.form,TIP("Leads de formulários instantâneos (Meta)","Quantidade de pessoas que preencheram e enviaram formulários instantâneos nas campanhas da Meta.","Evento: cadastro Lead Ads (formulário “FORM QUALIFY”), contado por envio."),"cadastros nos formulários do Facebook e Instagram")+
-  `</div>`;
- const goog=`<div class="chan goog"><header><span>GOOGLE ADS</span><small>Pesquisa e ligações</small></header>`+
-  row("Ligações telefônicas",c.lig,TIP("Ligações telefônicas (Google)","Quantidade de ligações telefônicas registradas como conversões das campanhas do Google Ads.","Evento: “Phone calls” do relatório do Google Ads."),"ligações direto dos anúncios do Google")+
-  row("Conversas iniciadas",c.goog,TIP("Conversões do Google Ads","Quantidade de contatos registrados como conversão nas campanhas do Google Ads.","Atenção: a planilha traz um único campo “Conversions” e não separa conversas de WhatsApp de outros tipos de conversão."),"conversões registradas nos anúncios do Google",false,"dado parcial")+
-  (c.hasEx?row("Leads de formulários do site",c.site,TIP("Leads de formulários do site","Envios do formulário do site (plataforma “site” na aba “leads forms dez”).","Atenção: a planilha não informa se o envio veio de anúncio do Google. O número aparece aqui, mas NÃO é somado às conversões do Google."),"envios do formulário do site no mês",false,"canal não confirmado")
-  :row("Leads de formulários do site","—",TIP("Leads de formulários do site","Quantidade de pessoas que preencheram o formulário do site e foram atribuídas às campanhas do Google Ads.","Sem dado: a planilha não tem uma aba com envios do formulário do site nem a atribuição ao Google."),"não há esta informação na planilha",true,"sem dado"))+
-  `</div>`;
- if(c.hasEx)return funnel(c)+`<div class="chans">${meta}${goog}</div>`;
- return `<div class="chans">${meta}${goog}</div><div class="card"><div class="ph" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Oportunidades geradas</h3><button type="button" class="ib" data-tip="${TIP("Oportunidades geradas","Soma de: conversas iniciadas da Meta + formulários da Meta + conversões do Google Ads.","Ligações do Google ficam de fora e são mostradas à parte.","É uma soma de eventos: a mesma pessoa pode aparecer em mais de um canal.")}" aria-label="Explicação: oportunidades geradas">i</button></div><div class="sgrid"><div class="stat" data-tip="${TIP("Oportunidades geradas","Meta (conversas + formulários) + conversões do Google.")}"><b>${c.oport}</b><span>total de oportunidades (eventos)</span></div><div class="stat" data-tip="${TIP("Meta Ads","Conversas iniciadas + leads de formulário da Meta.")}"><b>${c.meta+c.form}</b><span>Meta Ads: conversas + formulários</span></div><div class="stat" data-tip="${TIP("Google Ads","Conversões do Google Ads (ligações não entram).")}"><b>${c.goog}</b><span>Google Ads: conversões</span></div></div><p class="mut">Os formulários da base são todos da Meta (Lead Ads). Eles não são tratados como um terceiro canal: aparecem dentro do bloco Meta Ads.</p></div>`}
-
-/* Contatos gerados pelo tráfego para o SDR (meses com bloco "dez_extra"). Número principal = contatos que os anúncios
-   entregaram ao SDR: conversas da Meta + formulários da Meta + conversões do Google Ads. Ligações do Google e
-   formulário do site ficam fora da conta (as conversões do Google já incluem ligações; o site não tem anúncio confirmado).
-   Abaixo, o que já virou resultado, só com bases que a planilha permite medir. */
-function funnel(c){
- const tot=c.meta+c.form+c.goog,mx=Math.max(1,c.meta,c.form,c.goog);
- const ch=[["WhatsApp e Messenger","Meta Ads",c.meta,"var(--navy)",TIP("WhatsApp e Messenger (Meta Ads)",c.meta+" conversas iniciadas a partir dos anúncios da Meta.")],
-  ["Formulários","Meta Ads",c.form,"#4F86AE",TIP("Formulários (Meta Ads)",c.form+" cadastros nos formulários instantâneos do Facebook e Instagram.","Cada um chega com nome, telefone e respostas de qualificação.")],
-  ["Leads pelo Google","Google Ads",c.goog,"var(--teal)",TIP("Leads pelo Google (Google Ads)",c.goog+" conversões registradas no Google Ads: WhatsApp, ligações vindas dos anúncios e cadastros.")]];
- const rows=ch.map(([l,s,v,cor,tip])=>`<div class="tf-row" data-tip="${tip}"><span class="tf-l"><i style="background:${cor}"></i>${l}<small>${s}</small></span><span class="tf-b"><i style="width:${v/mx*100}%;background:${cor}"></i></span><b>${v}</b></div>`).join("");
- return `<div class="card tf"><div class="tf-top"><div class="tf-hero" data-tip="${TIP("Leads gerados pelo tráfego","Soma dos leads que os anúncios entregaram para o SDR atender no mês.",c.meta+" WhatsApp/Messenger + "+c.form+" formulários + "+c.goog+" Google Ads.","Uma mesma pessoa pode ter chegado por mais de um canal.")}"><span class="kpi-label">Leads gerados pelo tráfego</span><b>${tot}</b><span class="mut">leads para o SDR atender no mês</span></div><div class="tf-ch">${rows}</div></div>`+
-  `${c.meta+c.goog===0&&tot>0?`<p class="mut tf-note">Neste mês a planilha não tem os relatórios de anúncios da Meta e do Google (começam em novembro/2026): o total mostra só os formulários.</p>`:""}<p class="mut tf-note">Fora desta conta: ${c.lig} ligações do Google registradas à parte${c.site?` e ${c.site} formulário${c.site>1?"s":""} do site sem anúncio confirmado`:""}.</p></div>`}
-
-/* ---------- 3. qualidade dos leads ---------- */
-function quality(k){
- const c=calc(k),tot=Math.max(1,c.valid+c.naoInfo);
- const seg=(v,cor,t)=>v>0?`<i style="width:${v/tot*100}%;background:${cor}" data-tip="${esc(t)}"></i>`:"";
- const S=(b,lab,tip)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}</span></div>`;
- return `<div class="card"><div class="qhead"><div><h3>Qualidade dos leads</h3><span class="mut">Exame de audiometria informado nos formulários${c.site?" (Meta + site)":" da Meta"}</span></div><div style="text-align:right"><div class="qbig" data-tip="${TIP("Taxa de qualificação","Leads com audiometria ÷ leads com resposta válida × 100.",c.sim+" de "+c.valid+" respostas válidas.")}">${f1(c.qual)}</div><span class="mut">taxa de qualificação</span></div></div>`+
-  `<div class="pbar" style="height:16px">${seg(c.sim,"#127f79","Com audiometria|"+c.sim+" leads|"+f1(pct(c.sim,c.valid))+" das respostas válidas")}${seg(c.nao,"var(--pend)","Sem audiometria|"+c.nao+" leads|"+f1(pct(c.nao,c.valid))+" das respostas válidas")}${seg(c.naoInfo,"var(--desm)","Não informadas|"+c.naoInfo+" registros sem resposta válida")}</div>`+
-  `<div class="sgrid">`+
-  S(c.sim,"com audiometria (qualificados)",TIP("Leads com audiometria","Responderam “sim, tenho o exame recente”."))+
-  S(c.nao,"sem audiometria",TIP("Leads sem audiometria","Responderam que não têm o exame (com ou sem interesse em realizar).","Não são tratados como qualificados."))+
-  S(c.naoInfo,"respostas não informadas",TIP("Respostas não informadas","Formulários com a resposta em branco ou fora das opções esperadas.","Ficam fora do cálculo da taxa e não são contados como negativos."))+
-  S(c.valid,"com resposta válida",TIP("Leads com resposta válida","Base da taxa: leads com audiometria + leads sem audiometria."))+
-  S(c.simUnicos,"pessoas únicas qualificadas",TIP("Pessoas únicas qualificadas","Telefones diferentes entre os leads com audiometria.","Evita contar duas vezes a mesma pessoa que enviou o formulário mais de uma vez."))+(c.hasEx?S(c.intencao,"com intenção de compra",TIP("Intenção de compra","Perfil “fui orientado por um médico a usar aparelho” ou “já uso aparelho e quero atualizar”.",f1(pct(c.intencao,c.eventos))+" dos "+c.eventos+" leads de formulário.",c.qualInt+" têm audiometria e intenção de compra ao mesmo tempo.")):"")+
-  `</div><p class="mut">Campo usado: “você possui um exame de audiometria realizado há menos de 1 ano?” dos formulários${c.site?"":" da Meta"}. Nada foi deduzido de outros campos. ${c.site?"Inclui "+c.site+" envio(s) do formulário do site, que faz a mesma pergunta.":"Hoje a base só tem formulários da Meta; formulários do site não existem na planilha."}</p></div>`}
-
-/* ---------- 4. leads únicos e duplicidades ---------- */
-function dups(k){
- const c=calc(k);
- const S=(b,lab,tip,flag)=>`<div class="stat" data-tip="${tip}"><b>${b}</b><span>${lab}${flag?`<em class="flag">${flag}</em>`:""}</span></div>`;
- return `<div class="card"><h3>Leads únicos e duplicidades</h3><span class="mut">Telefone normalizado (últimos 9 dígitos) como chave de comparação</span><div class="sgrid">`+
-  S(c.brutos,"eventos de conversão (brutos)",TIP("Eventos de conversão","Conversas da Meta + formulários da Meta + ligações do Google + conversões do Google.","São contagens brutas dos canais: nenhuma duplicidade é subtraída aqui."))+
-  S(c.eventos,"leads de formulário captados",TIP("Leads captados (formulários)","Cada envio de formulário (Meta e, quando houver, site) é um evento, mesmo que seja da mesma pessoa."))+
-  S(c.unicos,"leads únicos (formulários)",TIP("Leads únicos","Telefones diferentes entre os envios de formulário do mês.","Só formulários têm telefone na planilha, então a contagem não cruza com conversas nem ligações."))+
-  S(c.dup,"contatos duplicados",TIP("Contatos duplicados","Envios de formulário cujo telefone já apareceu antes no mês.","= envios com telefone − telefones únicos."))+
-  S(c.semTel,"sem telefone válido",TIP("Sem telefone válido","Envios sem telefone ou com telefone curto demais para comparar.","Para esses não se presume duplicidade."))+
-  `</div><p class="mut">Conversas iniciadas e ligações não trazem telefone na planilha. Por isso não dá para confirmar que a mesma pessoa conversou no WhatsApp e depois preencheu um formulário. Os indicadores brutos dos canais não são reduzidos por duplicidade.</p></div>`}
-
-/* ---------- consultas, curva, unidades, comparativo ---------- */
-function statusSeg(c){return [["Compareceram","comp",c.comp],["Faltaram","falt",c.falt],["Desmarcaram","desm",c.desm],["Aguardando","pend",c.pend]]}
-function statusTiles(k){
- const c=calc(k),seg=statusSeg(c);
- const sub={comp:"foram à consulta",falt:"agendaram e não vieram",desm:"cancelaram a consulta",pend:"consulta ainda não aconteceu ou sem resultado lançado"};
- const names={comp:"Compareceram",falt:"Faltaram (no-show)",desm:"Desmarcaram",pend:"Aguardando a consulta"};
- return `<div class="status">${seg.map(s=>`<div class="tile st c-${s[1]}" data-tip="${TIP(s[0],s[2]+" de "+c.ag+" agendamentos",f1(pct(s[2],c.ag))+" do total")}"><span class="kpi-label">${names[s[1]]}</span><span class="mid">${s[2]}</span><span class="mut">${sub[s[1]]}</span></div>`).join("")}</div>`}
-function consultas(k,u){
- const c=calc(k),seg=statusSeg(c),mx=Math.max(1,...seg.map(s=>s[2]));
- const tip=s=>TIP(s[0],s[2]+" de "+c.ag+" agendamentos",f1(pct(s[2],c.ag))+" do total");
- const cols=seg.map(s=>`<div class="col" style="--c:var(--${s[1]})" data-tip="${tip(s)}"><span class="v">${s[2]}</span><div class="b" style="height:${Math.max(2,s[2]/mx*130)}px"></div></div>`).join("");
- const labs=seg.map(s=>`<span data-tip="${tip(s)}">${s[0]}</span>`).join("");
-const extra="";
- return `<div class="card"><h3>Como estão as consultas</h3><p class="mut">Taxa de comparecimento SDR: <span class="n">${f1(c.taxa)}</span> = <span class="n">${c.comp}</span> consultas realizadas ÷ <span class="n">${c.elig}</span> agendamentos elegíveis.</p><div class="cols">${cols}</div><div class="collab">${labs}</div><p class="mut">Passe o mouse (ou toque) em uma coluna para ver o detalhe. Consultas "aguardando" ainda não aconteceram ou não tiveram resultado lançado e contam como pendentes. Agendamento feito num mês pode ter consulta em outro.${extra}</p></div>`}
-
 function curveData(k){
  const M=mo(k),now=new Date();let end;
  const start0=new Date(M.y,M.mo,1),inMonth=now.getFullYear()===M.y&&now.getMonth()===M.mo;
@@ -614,24 +376,6 @@ function curveData(k){
  const start=range?Math.max(1,end-range+1):1;
  let a=0,c=0;
  return D[k].dia.filter(x=>x.d>=start&&x.d<=end).map(x=>({d:x.d,da:x.a,dc:x.c,a:(a+=x.a),c:(c+=x.c)}))}
-function curve(k,u){
- const pts=curveData(k),N=pts.length,mm=mo(k).mm;
- const btn=[[7,"Últimos 7 dias"],[14,"Últimos 14 dias"],[0,"Mês todo"]].map(r=>`<button data-range="${r[0]}" class="${range===r[0]?"on":""}">${r[1]}</button>`).join("");
- if(!N){CV=null;return `<div class="card"><h3>Curva de crescimento acumulada</h3><div class="rng">${btn}</div><p class="mut">Sem dados para o período.</p></div>`}
- const W=600,H=230,pl=34,pr=12,pt=12,pb=26;
- const mx=Math.max(1,...pts.map(p=>Math.max(p.a,p.c)));
- const X=i=>N<2?pl+(W-pl-pr)/2:pl+i*(W-pl-pr)/(N-1);
- const Y=v=>H-pb-v*(H-pb-pt)/mx;
- const path=s=>pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[s]).toFixed(1)).join(" ");
- const yt=[...new Set([0,mx>=4?Math.round(mx/2):0,mx])];
- const grid=yt.map(v=>`<line x1="${pl}" y1="${Y(v)}" x2="${W-pr}" y2="${Y(v)}" stroke="#e1e8ed"/><text x="${pl-6}" y="${Y(v)+3}" font-size="10" fill="#5A5E5F" text-anchor="end">${v}</text>`).join("");
- const step=Math.ceil(N/7);
- const xl=pts.map((p,i)=>i%step===0?`<text x="${X(i)}" y="${H-8}" font-size="10" fill="#5A5E5F" text-anchor="middle">${pad(p.d)}/${mm}</text>`:"").join("");
- const dots=pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.a)}" r="2.5" fill="#1F5C85"/><circle cx="${X(i)}" cy="${Y(p.c)}" r="2.5" fill="#3FB3AD"/>`).join("");
- const last=pts[N-1];
- CV={pts,N,W,H,pl,pr,X,Y,mm};
- const extra=u?" A curva mostra o mês todo: a planilha não separa os dias por unidade.":"";
- return `<div class="card"><h3>Curva de crescimento acumulada (por dia da consulta)</h3><div class="rng">${btn}</div><svg id="cv" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Curva acumulada de agendamentos e comparecimentos">${grid}${xl}<path d="${path("a")}" fill="none" stroke="#1F5C85" stroke-width="2.5"/><path d="${path("c")}" fill="none" stroke="#3FB3AD" stroke-width="2.5"/>${dots}<line id="cvl" x1="0" y1="${pt}" x2="0" y2="${H-pb}" stroke="#5A5E5F" stroke-dasharray="3 3" style="display:none"/><circle id="cva" r="5.5" fill="#1F5C85" stroke="#fff" stroke-width="2" style="display:none"/><circle id="cvc" r="5.5" fill="#3FB3AD" stroke="#fff" stroke-width="2" style="display:none"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="legend"><span><i style="background:#1F5C85"></i>Agendamentos no período: ${last.a}</span><span><i style="background:#3FB3AD"></i>Compareceram no período: ${last.c}</span></div><p class="mut">Passe o mouse ou arraste o dedo sobre a curva para ver cada dia. Soma pela data da consulta; agendamentos com consulta em outro mês não aparecem nesta curva. O recorte "últimos dias" termina no dia de hoje (mês em andamento) ou no fim do mês.${extra}</p></div>`}
 function bindCurve(){
  const s=$("#cv");if(!s||!CV)return;
  const show=e=>{
@@ -646,10 +390,8 @@ function bindCurve(){
  s.addEventListener("pointermove",show);
  s.addEventListener("pointerdown",show);
  s.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hideTip()})}
-
 /* Comparecimento por unidade = consultas realizadas ÷ agendamentos da unidade × 100 (mesma regra do card principal).
    Agendamentos sem situação nos registros agregados contam como "aguardando". Sem agendamentos: null → "—". */
-const pctTxt=v=>v===null?"—":f1(v);
 function unitRows(k){
  return D[k].un.map(x=>{
   const t=aggAll(R.filter(r=>r.k===k&&r.unit===x.nome.trim()));
@@ -657,36 +399,6 @@ function unitRows(k){
   return {nome:x.nome,a,l:x.l,c:t.comp,p:pend,f:t.falt,d:t.desm,tx:a>0?Math.min(100,pct(t.comp,a)):null}})
  .filter(x=>x.a>0||x.l>0)
  .sort((x,y)=>y.a-x.a||y.c-x.c||x.nome.localeCompare(y.nome,"pt-BR"))}
-const USEG=[["c","Realizadas","var(--comp)","realizada"],["p","Aguardando","var(--pend)","aguardando"],["f","Faltaram","var(--falt)","faltou"],["d","Desmarcaram","var(--desm)","desmarcou"]];
-function units(k,u){
- const rows=unitRows(k);
- const list=rows.map(x=>{
-  const tip=TIP(...[x.nome,"Agendamentos: "+x.a,"Realizadas: "+x.c+" · Aguardando: "+x.p,"Faltaram: "+x.f+" · Desmarcaram: "+x.d,x.tx===null?"Comparecimento: — (sem agendamentos no mês)":"Comparecimento: "+f1(x.tx)+" ("+x.c+" realizadas ÷ "+x.a+" agendamentos)","Leads de formulário: "+x.l]);
-  const segs=x.a>0?USEG.filter(([key])=>x[key]>0).map(([key,,cor])=>`<i style="flex:${x[key]};background:${cor}"></i>`).join(""):"";
-  const cap=x.a>0?`<span class="tot"><b>${x.a}</b>&nbsp;agendamento${x.a>1?"s":""}</span>`+USEG.filter(([key])=>x[key]>0).map(([key,lab,cor,um])=>`<span style="--d:${cor}"><b>${x[key]}</b> ${x[key]===1?um:lab.toLowerCase()}</span>`).join(""):`<span class="tot">sem agendamentos no mês</span>`;
-  return `<div class="ur${u&&u.nome===x.nome?" sel":""}" data-unit="${esc(x.nome)}" data-tip="${tip}" role="button" tabindex="0" aria-label="Filtrar por ${esc(x.nome)}: ${x.c} de ${x.a} consultas realizadas"><div class="un"><span class="nm">${esc(x.nome)}</span><small>${x.l} lead${x.l===1?"":"s"} de formulário</small></div><div class="ub"><div class="sbar">${segs}</div><div class="ucap">${cap}</div></div><div class="uc${x.tx===null?" na":""}">${pctTxt(x.tx)}<small>comparecimento</small></div></div>`}).join("");
- const lg=USEG.map(([,lab,cor])=>`<span style="--d:${cor}"><i></i>${lab}</span>`).join("");
- return `<div class="card"><h3>Demanda por unidade</h3><p class="mut" style="margin:2px 0 0">Comparecimento = consultas realizadas ÷ agendamentos da unidade</p><div class="ulg">${lg}</div><div class="ugrid">${list}</div><p class="mut">Cada barra mostra os agendamentos do mês da unidade, divididos pela situação. Ordenado por agendamentos; em caso de empate, por consultas realizadas. Toque ou clique numa unidade para filtrar o painel. Esta seção mostra sempre o mês todo, sem os filtros de fonoaudióloga e origem.</p></div>`}
-function unitBlock(k,u){
- const c=calc(k,true),totAg=c.ag,totRe=c.comp,ur=unitRows(k).find(x=>x.nome===u.nome)||{a:u.a,c:0,tx:null};
- const tg=`<em class="tag tu">filtrado: ${esc(u.nome)}</em>`;
- const T=(lab,big,sub)=>`<div class="tile"><span class="kpi-label">${lab}</span><span class="big">${big}</span><span class="mut">${sub}</span>${tg}</div>`;
- return `<div class="unitbox"><h3>Unidade: ${esc(u.nome)}<small>números filtrados por unidade</small></h3><div class="hero">${T("Agendamentos",ur.a,"consultas marcadas nesta unidade")}${T("Consultas realizadas",ur.c,"pacientes que compareceram")}${T("Comparecimento",pctTxt(ur.tx),"consultas realizadas ÷ agendamentos")}${T("Participação",totAg>0?f1(pct(ur.a,totAg)):"—","parte dos agendamentos do mês")}</div><p class="mut">Comparação: o comparecimento geral do mês (todas as unidades) é ${totAg>0?f1(pct(totRe,totAg)):"—"} (${totRe} consultas realizadas ÷ ${totAg} agendamentos).</p></div>`}
-
-function donut(k,title,raw){
- const c=calc(k,raw),a=c.ag,seg=statusSeg(c);
- const R=44,C=2*Math.PI*R;let off=0;
- const tip=s=>TIP(title,s[0]+": "+s[2]+" de "+a+" agendamentos",f1(pct(s[2],a))+" do total");
- let arcs=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="#e1e8ed" stroke-width="14"/>`;
- seg.forEach(s=>{if(s[2]>0&&a>0){const len=s[2]/a*C;arcs+=`<circle data-tip="${tip(s)}" cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--${s[1]});cursor:pointer" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len}});
- return `<div class="card dcard"><h3>${esc(title)}</h3><svg class="dsvg" viewBox="0 0 120 120" role="img" aria-label="${esc(title)}: ${f1(c.taxa)} de comparecimento">${arcs}<text x="60" y="54" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="#1F5C85">${f1(c.taxa)}</text><text x="60" y="71" text-anchor="middle" dominant-baseline="central" font-size="7" fill="#5A5E5F">comparecimento</text></svg><div class="legend" style="justify-content:center">${seg.map(s=>`<span data-tip="${tip(s)}"><i style="background:var(--${s[1]})"></i>${s[0]}: ${s[2]}</span>`).join("")}</div><p class="mut">${c.comp} compareceram de ${c.elig} agendamentos elegíveis. Toque ou passe o mouse nas fatias.</p></div>`}
-function cmp(){
- const now=new Date(),ms=monthsOf(year).filter(m=>hasData(m.k)).sort((x,y)=>x.mo-y.mo),cs=ms.map(m=>calc(m.k,true));
- const open=m=>now.getFullYear()===m.y&&now.getMonth()===m.mo;
- const dn=ms.map(m=>donut(m.k,m.label+" "+m.y+(open(m)?" (até hoje)":" (mês todo)"),true)).join("");
- const L=[["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
- return `<div class="dgrid">${dn}</div><div class="card"><div class="tw"><table><thead><tr><th>Indicador</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr><td>${r[0]}</td>${cs.map(c=>`<td>${r[1](c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="mut">Mês em andamento tem consultas aguardando, o que reduz a taxa parcial: compara-se mês fechado com mês aberto. O filtro de unidade não se aplica ao comparativo.</p></div>`}
-
 const NOTA=`<div class="card info"><h3>Sobre os dados e limitações</h3><ul>
 <li>Os números de consultas (agendamentos, comparecimentos, faltas, desmarcações) e as visões por unidade, fonoaudióloga e origem vêm da tabela agregada da aba "Resumo público" e respondem aos filtros. A curva por dia, os canais de aquisição e a qualidade dos leads são do mês todo: a planilha não cruza esses números com unidade, fonoaudióloga ou origem.</li>
 <li>Origem do agendamento é um campo de texto livre preenchido pela equipe (coluna "Origem" das abas de leads). Quando está em branco, o agendamento aparece como "Origem não informada": nada é atribuído por dedução. A conversão por origem fica subestimada enquanto o preenchimento for baixo.</li>
@@ -696,101 +408,243 @@ const NOTA=`<div class="card info"><h3>Sobre os dados e limitações</h3><ul>
 <li>Conversas iniciadas e ligações não têm telefone na planilha: leads únicos e duplicados são calculados só entre os formulários.</li>
 </ul></div>`;
 const WARN=`<div class="card warn"><h3>Como ler este painel</h3><p class="mut">"Conversas iniciadas" e "Leads de formulário" são métricas diferentes. Uma mesma pessoa pode aparecer nas duas, então a soma de eventos não é o número de oportunidades. A partir de dezembro, o card “Leads gerados pelo tráfego” mostra quantos leads os anúncios entregaram ao SDR (conversas e formulários da Meta + leads do Google Ads). Ligações do Google são mostradas à parte.</p></div>`;
-
-/* ---------- análise dos agendamentos: unidade, fonoaudióloga, origem ---------- */
 const fonoKey=r=>r.fono||"__none__";
 const fonoName=k=>k==="__none__"?"Sem fonoaudióloga registrada":k;
-const tipRow=(name,t,extra)=>TIP(...[name,"Agendamentos: "+t.ag,"Realizadas: "+t.comp+" · Aguardando: "+t.pend,"Faltaram: "+t.falt+" · Desmarcaram: "+t.desm,t.ag?"Taxa de comparecimento: "+f1(taxaOf(t)):"",extra||""].filter(Boolean));
-function chips(k){
- if(!filtersOn())return"";
- const c=(w,txt)=>`<span>${esc(txt)} <button type="button" data-clear="${w}" aria-label="Remover filtro">✕</button></span>`;
- return `<div class="fchips"><b>Filtros ativos:</b>${unit?c("unit","Unidade: "+unit):""}${fFono?c("fono","Fonoaudióloga: "+fonoName(fFono)):""}${fOrig?c("orig","Origem: "+OGL[fOrig]):""}<button type="button" data-clear="all">Limpar tudo</button></div><p class="mut">Agendamentos, comparecimento, taxas e as visões de análise foram recalculados com o filtro. Canais de aquisição, qualidade dos leads e a curva por dia seguem no total do mês, porque a planilha não cruza esses números por unidade, fonoaudióloga ou origem.</p>`}
 const OGN={nd:"Não informado",indic:"Indicação",ads:"Anúncios (sem dizer qual)",meta:"Meta Ads",meta_form:"Meta forms",google:"Google Ads",outra:"Outras origens"};
 const STATUS_LIST=["Agendado","Agendado / paciente resgate","Agendado / manual sou 2023","Encaminhado","Desqualificado","Fup"];
 const PERFIS=["Fui orientado por um médico a usar aparelho","Já uso aparelho auditivo e quero atualizar","Percebo dificuldade auditiva, mas ainda não consultei","Apenas curiosidade"];
 const prettyP=s=>{s=String(s||"").replace(/_/g," ").replace(/\.\s*$/,"").trim();return s.charAt(0).toUpperCase()+s.slice(1)};
-const brows=(rows,attr,sel,ph)=>{const mx=Math.max(1,...rows.map(r=>r.v));
- return rows.length?`<div class="bars2">${rows.map(r=>`<div class="brow${sel&&sel===r.key?" sel":sel?" dim":""}" ${attr}="${esc(r.key)}" role="button" tabindex="0" data-tip="${tipRow(r.name,r.t)}"><span class="bn">${esc(r.name)}</span><span class="btk"><i style="width:${r.v/mx*100}%"></i></span><b class="bc">${r.v}</b></div>`).join("")}</div>`:`<p class="mut">${ph}</p>`};
-function analysis(k){
- const A=D[k].aud||{},Pf=D[k].perfil||{},St=D[k].status||{};
- /* audiometria */
- const com=A.com||0,quer=A.quer||0,nao=A.nao||0,out=A.outro||0,tot=com+quer+nao+out;
- const seg=(v,c,t)=>v>0?`<i style="width:${v/tot*100}%;background:${c}" data-tip="${TIP(t,v+" leads",f1(pct(v,tot))+" do total")}"></i>`:"";
- const aud=`<div class="card"><h3 class="h17">Audiometria nos leads de formulário</h3><p class="d14">Resposta à pergunta "você possui um exame de audiometria realizado há menos de 1 ano?". Lead qualificado = quem tem o exame.</p>
-<div class="stk">${seg(com,"#2e9e7a","Têm audiometria recente")}${seg(quer,"#e9a23b","Não têm, mas querem fazer")}${seg(nao,"#d9534f","Não têm e não pretendem fazer")}${seg(out,"#a7b3b8","Sem resposta ou outra resposta")}</div>
-<table class="rtab"><thead><tr><th>Resposta</th><th class="num">Leads</th></tr></thead><tbody><tr><td>Têm audiometria recente</td><td class="num">${com}</td></tr><tr><td>Não têm, mas querem fazer</td><td class="num">${quer}</td></tr><tr><td>Não têm e não pretendem fazer</td><td class="num">${nao}</td></tr>${out?`<tr><td>Sem resposta ou outra resposta</td><td class="num">${out}</td></tr>`:""}<tr class="tt"><td>Total de leads de formulário</td><td class="num">${tot}</td></tr></tbody></table></div>`;
- /* perfil */
- const pm=new Map(PERFIS.map(p=>[p,0]));Object.keys(Pf).forEach(raw=>{const p=prettyP(raw);pm.set(p,(pm.get(p)||0)+Pf[raw])});
- const prow=[...pm.entries()].sort((a,b)=>b[1]-a[1]||PERFIS.indexOf(a[0])-PERFIS.indexOf(b[0]));
- const per=`<div class="card"><h3 class="h17">Perfil de quem preencheu o formulário</h3><p class="d14">Resposta a "como está a sua audição hoje?" (coluna O dos formulários). O percentual é sobre todos os leads de formulário do mês.</p>
-<table class="rtab"><thead><tr><th>Perfil</th><th class="num">Leads</th><th class="num">%</th></tr></thead><tbody>${prow.map(([p,v])=>`<tr><td>${esc(p)}</td><td class="num">${v}</td><td class="num">${tot?f1(pct(v,tot)):"—"}</td></tr>`).join("")}</tbody></table></div>`;
- /* barras: unidade, fonoaudióloga, origem */
- const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey),gO=group(recsOf(k,"orig"),r=>r.og);
- const toRows=(m,nm)=>[...m.entries()].filter(([key,t])=>key&&t.ag>0).map(([key,t])=>({key,name:nm(key),v:t.ag,t}));
- const byV=(a,b)=>b.v-a.v||a.name.localeCompare(b.name);
- const uR=toRows(gU,x=>x).sort(byV),fR=toRows(gF,k2=>k2==="__none__"?"Sem fonoaudióloga":k2).sort(byV);
- const oR=toRows(gO,x=>OGN[x]||x).sort(byV);
- const nd=(gO.get("nd")||zero()).ag,totO=aggAll(recsOf(k,"orig")).ag;
- const note=nd>0?`<p class="d14 nt">${nd} de ${totO} agendamentos estão sem origem (${f1(pct(nd,totO))}). Preencha a coluna I da planilha para o painel mostrar de onde veio cada paciente.</p>`:"";
- /* situação dos leads */
- const sm=new Map(STATUS_LIST.map(s=>[s,0]));let outro=0;Object.keys(St).forEach(s=>{const x=s.trim();if(sm.has(x))sm.set(x,St[s]);else if(/^agendado/i.test(x)||/^fup$/i.test(x)||/^encaminhado$/i.test(x)||/^desqualificado$/i.test(x))sm.set(x,(sm.get(x)||0)+St[s])});
- const srows=[...sm.entries()];
- const sit=`<div class="card"><h3 class="h17">Situação dos leads</h3><table class="rtab"><thead><tr><th>Status</th><th class="num">Leads</th></tr></thead><tbody>${srows.map(([s,v])=>`<tr><td>${s==="Fup"?"Follow-up (Fup)":esc(s)}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></div>`;
- return `<div class="g2"><div class="card"><h3 class="h17">Agendamentos por unidade</h3>${brows(uR,"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Agendamentos por fonoaudióloga</h3>${brows(fR,"data-fono",fFono,"Sem agendamentos com este filtro.")}</div></div>${aud}${per}<div class="g2"><div class="card"><h3 class="h17">De onde vieram</h3>${brows(oR,"data-orig",fOrig,"Sem agendamentos com este filtro.")}${note}</div>${sit}</div>`}
-
-/* ---------- render ---------- */
- function dezBanner(k,u){/* Avisos das listas "tr" (já sem telefones repetidos): no mês de origem, os agendamentos que
-    saíram para o mês da consulta; no mês da consulta, os que vieram do mês anterior. Desmarcados não entram no aviso. */
- const srt=L=>L.filter(x=>!u||x.u===u).sort((a,b)=>a.d.split("/").reverse().join().localeCompare(b.d.split("/").reverse().join()));
- const lb=kk=>{const m=mo(kk);return m?m.label.toLowerCase():""},pl=(n,s)=>n+" agendamento"+(n>1?"s":"")+" "+s+(n>1?"s":"");
- const box=(L,t)=>L.length?`<div class="dezb"><b>📅 ${t}</b>${L.map(x=>`<span class="it"><i>${x.d.slice(0,5)}</i> ${esc(x.u)}${x.f?" · "+esc(x.f):""}</span>`).join("")}</div>`:"";
- if(!TR.length){const L=k==="2026-11"?srt(DEZ):[];return box(L,pl(L.length,"já marcado")+" para dezembro (saíram de novembro e estão no painel de Dezembro)")}
- let h="";
- const sai=srt(TR.filter(x=>x.p===k&&x.st!=="desm"));
- [...new Set(sai.map(x=>x.k))].forEach(kk=>{const L=sai.filter(x=>x.k===kk),M=mo(kk);h+=box(L,pl(L.length,"já marcado")+" para "+lb(kk)+" (saíram de "+lb(k)+" e estão no painel de "+M.label+")")});
- const vem=srt(TR.filter(x=>x.k===k&&x.st!=="desm"));
- [...new Set(vem.map(x=>x.p))].forEach(pp=>{const L=vem.filter(x=>x.p===pp);h+=box(L,pl(L.length,"feito")+" em "+lb(pp)+" com consulta em "+lb(k)+" (contam neste painel)")});
- return h}
-function prePage(k,u){
- const M=mo(k);
- const gU=group(recsOf(k,"unit"),r=>r.unit),gF=group(recsOf(k,"fono"),fonoKey);
- const toRows=(m,nm)=>[...m.entries()].filter(([key,t])=>key&&t.ag>0).map(([key,t])=>({key,name:nm(key),v:t.ag,t}));
- const byV=(a,b)=>b.v-a.v||a.name.localeCompare(b.name);
- let h=chips(k);
- h+=`<div class="card info"><h3>${M.label} ${M.y}: consultas já marcadas</h3><p class="mut">Este painel reúne os agendamentos feitos em novembro com consulta em ${M.label.toLowerCase()}, a partir da lista da aba "Resumo público" (colunas S:U). Todos aparecem como "aguardando" até a consulta acontecer. Canais, leads e qualidade de ${M.label.toLowerCase()} entram quando o mês tiver colunas próprias na planilha.</p></div>`;
- h+=dezBanner(k,u);
- h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
- h+=`<div class="g2"><div class="card"><h3 class="h17">Por unidade</h3>${brows(toRows(gU,x=>x).sort(byV),"data-unit",unit,"Sem agendamentos com este filtro.")}</div><div class="card"><h3 class="h17">Por fonoaudióloga</h3>${brows(toRows(gF,x=>x==="__none__"?"Sem fonoaudióloga":x).sort(byV),"data-fono",fFono,"Sem agendamentos com este filtro.")}</div></div>`;
- h+=`<div class="stitle">Evolução</div>`+curve(k,u);
- return h}
-function monthPage(k,u){
- if(mo(k).pre)return prePage(k,u);
- let h=chips(k);
- if(!hasData(k)){const M=mo(k);h+=`<div class="card info"><h3>${M.label} ${M.y}: ainda sem dados</h3><p class="mut">Este mês já está pronto no painel. Os números aparecem sozinhos quando os leads forem lançados na aba "leads forms ${M.y}" e os agendamentos na aba "agendamentos ${M.y}" da planilha (o mês de cada agendamento é o da data da consulta). Conversas e contatos de anúncios entram pelos relatórios da Meta e do Google.</p></div>`}
- if(u)h+=unitBlock(k,u);
- h+=`<div class="stitle">Funil de vendas do SDR</div>`+salesFunnel(k);
- h+=`<div class="stitle">Indicadores principais</div>`+priCards(k);
- h+=`<div class="stitle">Consultas e comparecimento</div>`+statusTiles(k)+`<div class="dgrid">${donut(k,"Distribuição das consultas")}${consultas(k,u)}</div>`;
- h+=tabResult(k);
- h+=analysis(k);
- h+=`<div class="stitle">Canais de aquisição</div>`+channels(k);
- h+=`<div class="stitle">Qualidade e unicidade dos leads</div><div class="chans" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">${quality(k)}${dups(k)}</div>`;
- h+=`<div class="stitle">Evolução</div>`+curve(k,u);
- h+=`<div class="stitle">Demanda por unidade</div>`+units(k,u);
- h+=`<div class="stitle">Notas</div>`+NOTA+WARN;
- return h}
-/* Meses em lista suspensa (ordem do calendário) + comparativo do ano. Mês sem nenhum dado ainda aparece marcado. */
-function buildTabs(){
- const ms=monthsOf(year).slice().sort((a,b)=>a.mo-b.mo);
- $("#tabs").className="tabs dd";
- $("#tabs").innerHTML=ms.length?`<select id="mes" class="yr mes" aria-label="Mês">${ms.map(M=>`<option value="${M.k}">${M.label}${D&&!hasData(M.k)?" (sem dados ainda)":""}</option>`).join("")}${ms.length>1?`<option value="cmp">Comparativo do ano</option>`:""}</select>`:"";
- const sel=$("#mes");if(sel){sel.value=tab;sel.onchange=e=>{tab=e.target.value;render()}}}
 function fillUnits(){
  const s=$("#unit"),names=D[MONTHS[0].k].un.map(x=>x.nome);
  const cur=[...s.options].slice(1).map(o=>o.value);
  if(cur.join("|")!==names.join("|")){s.innerHTML='<option value="">Todas as unidades</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}
  if(unit&&!names.includes(unit))unit="";
  s.value=unit}
+
+/* =====================================================================
+   APRESENTAÇÃO (dashboard v3). Os números vêm de calc(), tbOf(), recsOf(), group(), unitRows(), curveData()
+   e dos blocos D[k]; aqui só se monta a tela.
+   ===================================================================== */
+const pl=(v,s,p)=>v===1?s:(p||s+"s");
+const ofTxt=(a,b,w)=>`${a} de ${b} ${w}`;
+const pctTxt=v=>v===null?"—":f1(v);
+const TIP=(...l)=>esc(l.join("|"));
+const TT=(title,val,base,desc)=>TIP(...[title,val!=null&&val!==""?"="+val:"",base||"",desc?"~"+desc:""].filter(Boolean));
+const SC={comp:["Compareceram","#27AE60","#fff"],falt:["Faltaram","#E5484D","#fff"],desm:["Desmarcaram","#F2994A","#3B2200"],pend:["Aguardando","#A0AAB6","#14202E"],
+ compra:["Compra efetivada","#2F80ED","#fff"],teste:["Em teste","#7B4FD6","#fff"],nao:["Não efetivada","#E5484D","#fff"],nr:["Não relacionado","#F2C94C","#3B2F00"],agu:["Aguardando resultado","#A0AAB6","#14202E"]};
+function statusSeg(c){return [["Compareceram","comp",c.comp],["Faltaram","falt",c.falt],["Desmarcaram","desm",c.desm],["Aguardando","pend",c.pend]]}
+const prevOf=k=>{const M=mo(k);return MONTHS.find(x=>x.y===(M.mo?M.y:M.y-1)&&x.mo===(M.mo?M.mo-1:11)&&!x.pre)};
+const isOpen=k=>{const M=mo(k),n=new Date();return n.getFullYear()===M.y&&n.getMonth()===M.mo};
+const ICO={
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+ pct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+ ear:'<svg style="width:21px;height:21px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10.5v3M7.5 7v10M12 3.5v17M16.5 7v10M21 10.5v3"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>'};
+
+/* ---------- dicas (mouse, toque e teclado) ---------- */
+let TIPEL=null,LASTPT="mouse";
+function hideTip(){$("#tip").style.display="none";TIPEL=null;const l=$("#cvl");if(l){l.style.display="none";$("#cva").style.display="none";$("#cvc").style.display="none"}}
+function tipAt(lines,x,y,rect){
+ const t=$("#tip");
+ t.innerHTML=lines.map((s,i)=>!i?`<b class="tt-t">${esc(s)}</b>`:s[0]==="="?`<div class="tt-v">${esc(s.slice(1))}</div>`:s[0]==="~"?`<div class="tt-d">${esc(s.slice(1))}</div>`:`<div>${esc(s)}</div>`).join("");
+ t.style.display="block";
+ const w=t.offsetWidth,h=t.offsetHeight,left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2));
+ let top;
+ if(rect&&rect.height<160){top=rect.top-h-8;if(top<8)top=rect.bottom+8}
+ else{top=y-h-14;if(top<8)top=y+18}
+ t.style.left=left+"px";t.style.top=top+"px"}
+function tipEl(el,x,y){TIPEL=el;const r=el.getBoundingClientRect();tipAt(el.dataset.tip.split("|"),x!=null?x:r.left+r.width/2,y!=null?y:r.top,r)}
+function tipFrom(e){if(!document.body.contains(e.target))return false;const t=e.target.closest&&e.target.closest("[data-tip]");if(!t)return false;tipEl(t,e.clientX,e.clientY);return true}
+document.addEventListener("pointerdown",e=>{LASTPT=e.pointerType||"mouse"},true);
+document.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")tipFrom(e)});
+document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&e.target.closest&&e.target.closest("[data-tip]"))tipFrom(e)});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const f=e.target.closest&&e.target.closest("[data-tip]");if(!f)return;const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest("[data-tip]");if(!to)hideTip()});
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tip&&t.matches(":focus-visible"))tipEl(t)});
+document.addEventListener("focusout",e=>{if(TIPEL&&e.target===TIPEL)hideTip()});
+document.addEventListener("click",e=>{if(tipFrom(e))return;if(!(e.target.closest&&e.target.closest("#cv")))hideTip()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+window.addEventListener("scroll",()=>{if(TIPEL&&LASTPT!=="mouse")hideTip()},{passive:true});
+
+/* ---------- componentes ---------- */
+const CARD=(title,body,extra)=>`<section class="cd"><div class="cd-h"><h3>${title}</h3>${extra||""}</div>${body}</section>`;
+/* rosca: segs = [{n,v,c,t,tip}], rótulo de % dentro da fatia quando há espaço */
+function donut(segs,total,center,centerSub){
+ const R=40,C=2*Math.PI*R;let off=0,ang=-Math.PI/2,arcs="",labs="";
+ if(total>0)segs.forEach(s=>{if(s.v<=0)return;const len=s.v/total*C,a=s.v/total*2*Math.PI;
+  arcs+=`<circle data-tip="${s.tip}" cx="60" cy="60" r="${R}" fill="none" stroke="${s.c}" stroke-width="20" stroke-dasharray="${Math.max(0,len-.8)} ${C-len+.8}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;
+  const m=ang+a/2;if(s.v/total>=.07)labs+=`<text x="${(60+R*Math.cos(m)).toFixed(1)}" y="${(60+R*Math.sin(m)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="500" fill="${s.t}">${Math.round(s.v/total*100)}%</text>`;
+  off+=len;ang+=a});
+ const lg=segs.slice().sort((a,b)=>(b.v>0)-(a.v>0)).map(s=>`<div class="${s.v?"":"z"}" data-tip="${s.tip}"><i style="background:${s.v?s.c:"#E4E8EE"}"></i><span class="n">${esc(s.n)}</span><span class="v">${s.v}</span><span class="p">${total>0?f1(pct(s.v,total)):"—"}</span></div>`).join("");
+ return `<div class="dnw"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(center+" "+centerSub)}"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#EEF1F5" stroke-width="20"/>${arcs}${labs}<text x="60" y="57" text-anchor="middle" font-size="15" font-weight="800" fill="#1B2A3A">${esc(center)}</text><text x="60" y="70" text-anchor="middle" font-size="7.5" fill="#5B6776">${esc(centerSub)}</text></svg><div class="dl">${lg}</div></div>`}
+/* barras horizontais: rows = [{key,name,v,tip}] */
+function hbars(rows,attr,sel){
+ const mx=Math.max(1,...rows.map(r=>r.v));
+ return `<div class="hb">${rows.map(r=>`<div class="hr${attr?" ck":""}${!r.v?" z":""}${sel?(sel===r.key?" sel":" dim"):""}" ${attr?`${attr}="${esc(r.key)}" role="button" tabindex="0"`:`tabindex="0"`} data-tip="${r.tip}"><span class="hl">${esc(r.name)}</span><span class="ht"><i style="width:${r.v/mx*100}%"></i></span><span class="hv">${r.v}</span></div>`).join("")}</div>`}
+
+/* ---------- 1. cartões de indicadores (com variação sobre o mês anterior) ---------- */
+function kpis(k){
+ const c=calc(k),t=tbOf(k),fil=filtersOn(),leads=c.meta+c.form+c.goog;
+ const P=prevOf(k),hasP=P&&D[P.k]&&hasData(P.k),pc=hasP?calc(P.k):null,pt=hasP?tbOf(P.k):null;
+ const vs=hasP?"vs. "+P.label.toLowerCase():"",aberto=isOpen(k)?" Mês em andamento: compara um mês parcial com o mês anterior fechado.":"";
+ const dl=(cur,prev,rate)=>{
+  if(cur==null||prev==null)return `<span class="eq">${hasP?"sem comparação com filtro":"sem mês anterior"}</span>`;
+  if(rate){const d=Math.round((cur-prev)*10)/10;return `<span class="${d>0?"up":d<0?"dn":"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${String(Math.abs(d)).replace(".",",")} p.p.</b></span> ${vs}`}
+  if(!prev)return cur?`<span class="up"><b><i class="ar">▲</i>novo</b></span> ${vs}`:`<span class="eq">= 0 ${vs}</span>`;
+  const d=pct(cur-prev,prev);return `<span class="${d>0?"up":d<0?"dn":"eq"}"><b>${d?`<i class="ar">${d>0?"▲":"▼"}</i>`:"= "}${f1(Math.abs(d))}</b></span> ${vs}`};
+ const K=(cor,ico,lab,val,isZero,delta,tip)=>`<div class="k${isZero?" z":""}" style="--c:${cor}" tabindex="0" data-tip="${tip}"><div class="k-h"><span class="k-i">${ICO[ico]}</span><span class="k-l">${lab}</span></div><div class="k-v">${val}</div><div class="k-d">${delta}</div></div>`;
+ const pLeads=pc?pc.meta+pc.form+pc.goog:null;
+ return `<div class="kp">`+
+  K("#2F80ED","users","Leads gerados",fil?"—":leads,!fil&&!leads,dl(fil?null:leads,fil?null:pLeads),TT("Leads gerados pelo tráfego",fil?"—":leads+" leads",fil?"Com filtro ativo não aparece: os leads não são separados por unidade, fonoaudióloga ou origem.":c.meta+" WhatsApp/Messenger + "+c.form+" formulários (Meta) + "+c.goog+" Google Ads","Leads que os anúncios entregaram ao SDR no mês. Ligações do Google ("+c.lig+") ficam de fora."+(pc&&!fil?" "+P.label+": "+pLeads+".":"")+aberto))+
+  K("#12A39A","cal","Agendamentos",c.ag,!c.ag,dl(c.ag,pc&&pc.ag),TT("Agendamentos",c.ag,!fil&&leads?f1(pct(c.ag,leads))+" dos leads ("+ofTxt(c.ag,leads,"leads")+")":"","Consultas marcadas pelo SDR, contadas pelo mês da consulta."+(pc?" "+P.label+": "+pc.ag+".":"")+aberto))+
+  K("#27AE60","check","Consultas realizadas",c.comp,!c.comp,dl(c.comp,pc&&pc.comp),TT("Consultas realizadas",c.comp,c.ag?ofTxt(c.comp,c.ag,"agendamentos"):"","Agendados que compareceram (status “Compareceu”)."+(pc?" "+P.label+": "+pc.comp+".":"")+aberto))+
+  K("#F2994A","pct","Comparecimento",f1(c.taxa).replace("%","<small>%</small>"),!c.elig,dl(c.elig?c.taxa:null,pc&&pc.elig?pc.taxa:null,true),TT("Taxa de comparecimento",f1(c.taxa),ofTxt(c.comp,c.elig,"agendamentos elegíveis"),(EXCLUIR_DESMARCADOS_NA_TAXA?"Elegíveis = agendamentos menos desmarcados.":"Elegíveis = todos os agendamentos do mês.")+" Consultas ainda aguardando reduzem a taxa parcial."+(pc?" "+P.label+": "+f1(pc.taxa)+".":"")))+
+  K("#7B4FD6","ear","Em teste",t.teste,!t.teste,dl(t.teste,pt&&pt.teste),TT("Em teste",t.teste,c.comp?f1(pct(t.teste,c.comp))+" das consultas ("+ofTxt(t.teste,c.comp,"consultas realizadas")+")":"","Pacientes testando o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.teste+".":"")))+
+  K("#E2445C","bag","Compras efetivadas",t.compra,!t.compra,dl(t.compra,pt&&pt.compra),TT("Compras efetivadas",t.compra,c.comp?f1(pct(t.compra,c.comp))+" das consultas ("+ofTxt(t.compra,c.comp,"consultas realizadas")+")":"","Pacientes que compraram o aparelho, segundo a tabulação da clínica."+(pt?" "+P.label+": "+pt.compra+".":"")))+
+  `</div>`}
+
+/* ---------- 2. funil de vendas (barras verticais) ---------- */
+function funnel(k){
+ const c=calc(k),t=tbOf(k),fil=filtersOn(),leads=c.meta+c.form+c.goog;
+ const lan=t.compra+t.teste+t.nao+t.nr,semRes=Math.max(0,c.comp-lan);
+ const cv=(a,b,w)=>b>0?`<b>${f1(pct(a,b))}</b> ${w}`:"";
+ const st=[["Leads",fil?null:leads,"",TT("Leads",fil?"—":leads,"",fil?"Com filtro ativo os leads não aparecem (não são separados por unidade, fonoaudióloga ou origem).":"Leads do tráfego no mês, contados pelo mês em que chegaram."),"#16365C"],
+  ["Agendados",c.ag,fil?"":cv(c.ag,leads,"dos leads"),TT("Agendamentos",c.ag,fil||!leads?"":f1(pct(c.ag,leads))+" dos leads ("+ofTxt(c.ag,leads,"leads")+")","Consultas marcadas pelo SDR, pelo mês da consulta."),"#2F6FCF"],
+  ["Realizadas",c.comp,cv(c.comp,c.ag,"dos agend."),TT("Consultas realizadas",c.comp,c.ag?f1(pct(c.comp,c.ag))+" dos agendamentos ("+ofTxt(c.comp,c.ag,"agendamentos")+")":"","Agendados que compareceram."),"#2F80ED"],
+  ["Em teste",t.teste,cv(t.teste,c.comp,"das consultas"),TT("Em teste",t.teste,c.comp?f1(pct(t.teste,c.comp))+" das consultas ("+ofTxt(t.teste,c.comp,"consultas")+")":"","Tabulação da clínica."),"#5C9CF2"],
+  ["Compras",t.compra,cv(t.compra,c.comp,"das consultas"),TT("Compras efetivadas",t.compra,c.comp?f1(pct(t.compra,c.comp))+" das consultas ("+ofTxt(t.compra,c.comp,"consultas")+")":"","Tabulação da clínica."),"#8DBBF7"]];
+ const mx=Math.max(1,...st.map(s=>s[1]||0));
+ const bars=st.map(([l,v,,tip,cor])=>`<div class="vc${!v?" z":""}" tabindex="0" data-tip="${tip}"><span class="vv">${v==null?"—":v}</span><span class="vbar" style="height:${v?Math.max(1,v/mx*82):0}%;background:${cor}"></span></div>`).join("");
+ const xs=st.map(([l,,s])=>`<span>${l}<small>${s||"&nbsp;"}</small></span>`).join("");
+ const ex=[[t.nao,"não efetivou","não efetivaram"],[t.nr,"veio por outro motivo","vieram por outro motivo"],[semRes,"aguardando resultado","aguardando resultado"]].filter(x=>x[0]>0).map(([v,a,b])=>`<b>${v}</b> ${v>1?b:a}`).join(" · ");
+ return CARD("Funil de vendas do SDR",`<div class="vb fn">${bars}</div><div class="vx">${xs}</div>${ex?`<p class="foot">Das consultas realizadas, também: ${ex}</p>`:""}`)}
+
+/* ---------- 3. evolução no mês (linha com área) ---------- */
+function curveCard(k){
+ const btn=[[7,"7 dias"],[14,"14 dias"],[0,"Mês"]].map(r=>`<button type="button" data-range="${r[0]}" class="${range===r[0]?"on":""}">${r[1]}</button>`).join("");
+ return CARD("Evolução no mês <small>(acumulado por dia da consulta)</small>",`<div id="cvbox"></div><div class="lgd"><span><i style="background:#2F80ED"></i>Agendamentos</span><span><i style="background:#27AE60"></i>Compareceram</span></div>`,`<div class="rng">${btn}</div>`)}
+function drawCurve(){
+ const box=$("#cvbox");if(!box){CV=null;return}
+ const k=tab,pts=curveData(k),N=pts.length,mm=mo(k).mm;
+ if(!N){CV=null;box.innerHTML=`<p class="empty">Sem dados para o período.</p>`;return}
+ const W=Math.max(280,box.clientWidth||500),H=W<420?210:240,pl=30,pr=34,pt=22,pb=24;
+ const mx=Math.max(1,...pts.map(p=>Math.max(p.a,p.c)));
+ const X=i=>N<2?pl+(W-pl-pr)/2:pl+i*(W-pl-pr)/(N-1),Y=v=>H-pb-v*(H-pb-pt)/mx;
+ const path=s=>pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[s]).toFixed(1)).join(" ");
+ const yt=[...new Set([0,mx>=4?Math.round(mx/2):0,mx])];
+ const grid=yt.map(v=>`<line x1="${pl}" y1="${Y(v)}" x2="${W-pr}" y2="${Y(v)}" stroke="#E9EDF2"/><text x="${pl-6}" y="${Y(v)+4}" font-size="11.5" fill="#5B6776" text-anchor="end">${v}</text>`).join("");
+ const step=Math.max(1,Math.ceil(N/Math.max(3,Math.floor((W-pl-pr)/62))));
+ const xl=pts.map((p,i)=>(i%step===0&&N-1-i>=step/2)||i===N-1?`<text x="${X(i)}" y="${H-7}" font-size="11.5" fill="#5B6776" text-anchor="middle">${pad(p.d)}/${mm}</text>`:"").join("");
+ /* rótulo de valor nos pontos em que o acumulado de agendamentos mudou (espaçados) e no último */
+ let lastL=-99;const vl=pts.map((p,i)=>{const ch=i===N-1||(i>0&&p.a!==pts[i-1].a);if(!ch||(i!==N-1&&i-lastL<step))return"";if(i!==N-1&&N-1-i<step/2)return"";lastL=i;return `<circle cx="${X(i)}" cy="${Y(p.a)}" r="3" fill="#2F80ED"/><text x="${X(i)}" y="${Y(p.a)-8}" font-size="11" font-weight="600" fill="#1B2A3A" text-anchor="middle">${p.a}</text>`}).join("");
+ const L=pts[N-1];
+ const area=path("a")+` L${X(N-1).toFixed(1)} ${Y(0)} L${X(0).toFixed(1)} ${Y(0)} Z`;
+ CV={pts,N,W,H,pl,pr,X,Y,mm};
+ box.innerHTML=`<svg id="cv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Curva acumulada: ${L.a} agendamentos e ${L.c} comparecimentos">${grid}${xl}<path d="${area}" fill="rgba(47,128,237,.10)"/><path d="${path("a")}" fill="none" stroke="#2F80ED" stroke-width="2.4" stroke-linejoin="round"/><path d="${path("c")}" fill="none" stroke="#27AE60" stroke-width="2.4" stroke-linejoin="round"/>${vl}<circle cx="${X(N-1)}" cy="${Y(L.c)}" r="3" fill="#27AE60"/><text x="${X(N-1)+6}" y="${Y(L.c)+4}" font-size="11" font-weight="600" fill="#1E7A45">${L.c}</text><line id="cvl" x1="0" y1="${pt}" x2="0" y2="${H-pb}" stroke="#5B6776" stroke-dasharray="3 3" style="display:none"/><circle id="cva" r="5" fill="#2F80ED" stroke="#fff" stroke-width="2" style="display:none"/><circle id="cvc" r="5" fill="#27AE60" stroke="#fff" stroke-width="2" style="display:none"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+ bindCurve()}
+
+/* ---------- 4. de onde vieram (barras horizontais, clique filtra) ---------- */
+const fromGroup=(m,nm)=>[...m.entries()].filter(([key,t])=>key&&t.ag>0).map(([key,t])=>({key,name:nm(key),a:t.ag,comp:t.comp,pend:t.pend,falt:t.falt,desm:t.desm,tx:t.ag?taxaOf(t):null}));
+const byA=(a,b)=>b.a-a.a||b.comp-a.comp||a.name.localeCompare(b.name,"pt-BR");
+function origens(k){
+ const recs=recsOf(k,"orig"),gO=group(recs,r=>r.og),rows=fromGroup(gO,x=>OGN[x]||x).sort(byA),tot=aggAll(recs).ag,nd=(gO.get("nd")||zero()).ag;
+ const hr=rows.map(r=>({key:r.key,name:r.name,v:r.a,tip:TT(r.name,r.a+" "+pl(r.a,"agendamento"),f1(pct(r.a,tot))+" do total ("+ofTxt(r.a,tot,"agendamentos")+")","Comparecimento: "+pctTxt(r.tx)+" ("+ofTxt(r.comp,r.a,"")+"). "+(fOrig===r.key?"Clique para tirar o filtro.":"Clique para filtrar."))}));
+ return CARD("De onde vieram os agendamentos",rows.length?hbars(hr,"data-orig",fOrig)+(nd?`<p class="foot">${ofTxt(nd,tot,"agendamentos")} sem origem informada (coluna I da planilha).</p>`:""):`<p class="empty">Sem agendamentos com este filtro.</p>`,fOrig?`<button type="button" class="rng" style="border:0;cursor:pointer;padding:4px 9px;font-size:12.5px;color:#1D5FBF" data-clear="orig">✕ limpar</button>`:"")}
+
+/* ---------- 5. agendados x realizados por unidade (barras agrupadas, clique filtra) ---------- */
+function unidades(k){
+ let rows;
+ if(!fFono&&!fOrig)rows=unitRows(k).filter(x=>x.a>0).map(x=>({key:x.nome,name:x.nome,a:x.a,comp:x.c,tx:x.tx,l:x.l}));
+ else rows=fromGroup(group(recsOf(k,"unit"),r=>r.unit),x=>x).sort(byA);
+ const mx=Math.max(1,...rows.map(r=>r.a));
+ const short=s=>s.replace("Recreio dos Bandeirantes","Recreio").replace("Barra da Tijuca","Barra");
+ const cols=rows.map(r=>{const sel=unit&&unit===r.key;const tip=TT(r.name,r.a+" agendados · "+r.comp+" realizadas","Comparecimento: "+pctTxt(r.tx)+" ("+ofTxt(r.comp,r.a,"agendamentos")+")",(r.l!=null?r.l+" leads de formulário. ":"")+(sel?"Clique para tirar o filtro.":"Clique para filtrar o painel por esta unidade."));
+  return `<div class="vc${unit?(sel?" sel":" dim"):""}" data-unit="${esc(r.key)}" role="button" tabindex="0" data-tip="${tip}"><span class="gcol"><span class="vv">${r.a}</span><span class="vbar" style="height:${r.a/mx*78}%;background:#C4CAD3"></span></span><span class="gcol"><span class="vv">${r.comp}</span><span class="vbar" style="height:${Math.max(r.comp?1:0,r.comp/mx*78)}%;background:#2F80ED"></span></span></div>`}).join("");
+ const xs=rows.map(r=>`<span data-unit="${esc(r.key)}">${esc(short(r.name))}</span>`).join("");
+ const lg=`<div class="lgd"><span><i style="background:#C4CAD3"></i>Agendados</span><span><i style="background:#2F80ED"></i>Realizadas</span>${unit?`<button type="button" class="rng" style="border:0;cursor:pointer;padding:3px 9px;font-size:12.5px;color:#1D5FBF" data-clear="unit">✕ limpar</button>`:""}</div>`;
+ return CARD("Agendados x realizados por unidade",rows.length?`<div class="vb gb">${cols}</div><div class="vx">${xs}</div>`:`<p class="empty">Sem agendamentos com este filtro.</p>`,lg)}
+
+/* ---------- 6. situação das consultas (pizza) ---------- */
+function situacaoPie(k){
+ const c=calc(k),seg=statusSeg(c);
+ const d={comp:"Foram à consulta.",falt:"Agendaram e não vieram (no-show).",desm:"Cancelaram a consulta.",pend:"Consulta ainda não aconteceu ou sem resultado lançado."};
+ return CARD("Situação das consultas",c.ag?donut(seg.map(([n,key,v])=>({n,v,c:SC[key][1],t:SC[key][2],tip:TT(n,v,f1(pct(v,c.ag))+" ("+ofTxt(v,c.ag,"agendamentos")+")",d[key])})),c.ag,String(c.ag),pl(c.ag,"agendamento")):`<p class="empty">Sem agendamentos${filtersOn()?" com este filtro":""}.</p>`)}
+
+/* ---------- 7. ranking por fonoaudióloga (tabela, clique filtra) ---------- */
+function ranking(k){
+ const recs=recsOf(k,"fono"),rows=fromGroup(group(recs,fonoKey),x=>x==="__none__"?"Sem fonoaudióloga":x).sort(byA),T=aggAll(recs),geral=T.ag?taxaOf(T):null;
+ const tr=rows.map((r,i)=>`<tr data-fono="${esc(r.key)}" class="${fFono===r.key?"sel":""}" tabindex="0" data-tip="${TT(r.name,pctTxt(r.tx)+" de comparecimento",ofTxt(r.comp,r.a,"agendamentos"),"Aguardando "+r.pend+" · faltaram "+r.falt+" · desmarcaram "+r.desm+". Verde = acima ou igual à média ("+pctTxt(geral)+"); vermelho = abaixo. "+(fFono===r.key?"Clique para tirar o filtro.":"Clique para filtrar."))}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.a}</td><td>${r.comp}</td><td class="${r.tx==null?"na":r.tx>=geral?"ok":"bad"}">${pctTxt(r.tx)}</td></tr>`).join("");
+ return CARD("Ranking por fonoaudióloga",rows.length?`<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Fonoaudióloga</th><th>Agend.</th><th>Realiz.</th><th>% Comp.</th></tr></thead><tbody>${tr}</tbody><tfoot><tr><td></td><td>Total</td><td>${T.ag}</td><td>${T.comp}</td><td>${pctTxt(geral)}</td></tr></tfoot></table></div>`:`<p class="empty">Sem agendamentos com este filtro.</p>`,fFono?`<button type="button" class="rng" style="border:0;cursor:pointer;padding:4px 9px;font-size:12.5px;color:#1D5FBF" data-clear="fono">✕ limpar</button>`:"")}
+
+/* ---------- 8. pizzas: canais, qualidade, resultado das consultas ---------- */
+function canaisPie(k){
+ const c=calc(k),tot=c.meta+c.form+c.goog;
+ const s=[["WhatsApp e Messenger (Meta)",c.meta,"#16365C","#fff","Conversas iniciadas pelos anúncios da Meta (evento “Messaging Conversations Started”)."],["Formulários (Meta)",c.form,"#2F80ED","#fff","Cadastros nos formulários instantâneos do Facebook e Instagram (Lead Ads), contados por envio."],["Google Ads",c.goog,"#56CCF2","#0B2A3A","Conversões do Google Ads: WhatsApp, ligações dos anúncios e cadastros. A planilha traz um único campo “Conversions” (dado parcial)."]];
+ return CARD("Canais de aquisição",tot?donut(s.map(([n,v,cor,tc,d])=>({n,v,c:cor,t:tc,tip:TT(n,v,f1(pct(v,tot))+" dos leads ("+ofTxt(v,tot,"leads")+")",d)})),tot,String(tot),"leads")+`<p class="foot">Fora da conta: <b>${c.lig}</b> ligações do Google${c.site?` e <b>${c.site}</b> formulário${c.site>1?"s":""} do site`:""}.${filtersOn()?" Mês todo, sem filtro.":""}</p>`:`<p class="empty">Nenhum lead registrado no mês.</p>`)}
+function qualidadePie(k){
+ const c=calc(k),A=D[k].aud||{},com=A.com||0,quer=A.quer||0,nao=A.nao||0,out=A.outro||0,tot=com+quer+nao+out;
+ const s=[["Têm audiometria recente",com,"#27AE60","#fff","Qualificados: exame com menos de 1 ano."],["Não têm, querem fazer",quer,"#F2C94C","#3B2F00","Sem exame, com interesse em realizar."],["Não têm e não pretendem",nao,"#E5484D","#fff","Sem exame e sem intenção de realizar."],["Sem resposta",out,"#A0AAB6","#14202E","Resposta em branco ou fora das opções."]];
+ return CARD("Qualidade dos leads <small>(audiometria)</small>",tot?donut(s.map(([n,v,cor,tc,d])=>({n,v,c:cor,t:tc,tip:TT(n,v,f1(pct(v,tot))+" ("+ofTxt(v,tot,"leads de formulário")+")",d)})),tot,f1(c.qual),"qualificados")+`<p class="foot">Qualificados = <b>${c.sim}</b> de <b>${c.valid}</b> respostas válidas.${c.hasEx?` Intenção de compra: <b>${c.intencao}</b> de ${c.eventos} leads.`:""}</p>`:`<p class="empty">Sem leads de formulário no mês.</p>`)}
+function resultadoPie(k){
+ const c=calc(k),t=tbOf(k),lan=t.compra+t.teste+t.nao+t.nr,semRes=Math.max(0,c.comp-lan);
+ if(!TB.some(r=>r.k===k))return CARD("Resultado das consultas",`<p class="empty">A clínica ainda não lançou a tabulação deste mês.</p>`);
+ const s=[["compra",t.compra,"Compraram o aparelho."],["teste",t.teste,"Estão testando o aparelho."],["nao",t.nao,"Não fecharam a compra."],["nr",t.nr,"Vieram por outro motivo (audiometria, protetor, só avaliação)."],["agu",semRes,"Consulta feita, resultado ainda não lançado pela clínica."]];
+ const base=Math.max(c.comp,lan);
+ return CARD("Resultado das consultas",base?donut(s.map(([key,v,d])=>({n:SC[key][0],v,c:SC[key][1],t:SC[key][2],tip:TT(SC[key][0],v,f1(pct(v,c.comp))+" das consultas realizadas ("+ofTxt(v,c.comp,"")+")",d)})),base,String(c.comp),pl(c.comp,"consulta"))+`<p class="foot">Tabulação da clínica, pelo mês da consulta.${fOrig?" O filtro de origem não se aplica.":""}</p>`:`<p class="empty">Nenhuma consulta realizada${filtersOn()?" com este filtro":""}.</p>`)}
+
+/* ---------- 9. perfil e duplicidades ---------- */
+function perfilCard(k){
+ const A=D[k].aud||{},Pf=D[k].perfil||{},tot=(A.com||0)+(A.quer||0)+(A.nao||0)+(A.outro||0);
+ const pm=new Map(PERFIS.map(p=>[p,0]));Object.keys(Pf).forEach(raw=>{const p=prettyP(raw);pm.set(p,(pm.get(p)||0)+Pf[raw])});
+ const rows=[...pm.entries()].sort((a,b)=>b[1]-a[1]||PERFIS.indexOf(a[0])-PERFIS.indexOf(b[0])).map(([p,v])=>({key:p,name:p,v,tip:TT(p,v,tot?f1(pct(v,tot))+" ("+ofTxt(v,tot,"leads de formulário")+")":"","Resposta a “como está a sua audição hoje?”.")}));
+ return CARD("Perfil de quem preencheu o formulário",tot?hbars(rows):`<p class="empty">Sem leads de formulário no mês.</p>`)}
+function leadsCard(k){
+ const c=calc(k),St=D[k].status||{};
+ const sm=new Map(STATUS_LIST.map(s=>[s,0]));Object.keys(St).forEach(s=>{const x=s.trim();if(sm.has(x))sm.set(x,St[s]);else if(/^agendado/i.test(x)||/^fup$/i.test(x)||/^encaminhado$/i.test(x)||/^desqualificado$/i.test(x))sm.set(x,(sm.get(x)||0)+St[s])});
+ const R=(lab,v,tip)=>`<tr tabindex="0" data-tip="${tip}"><td></td><td>${lab}</td><td class="${v?"":"na"}">${v}</td></tr>`;
+ const ent=[...sm.entries()].map(([s,v])=>[s==="Fup"?"Follow-up (Fup)":s,v]),zs=ent.filter(e=>!e[1]).map(e=>e[0]);
+ const sit=ent.filter(e=>e[1]).map(([s,v])=>R("Situação: "+esc(s),v,TT(s,v,"","Situação do lead na planilha."))).join("")+(zs.length?`<tr style="cursor:default"><td></td><td colspan="2" class="na">Sem leads: ${zs.map(esc).join(", ")}</td></tr>`:"");
+ return CARD("Leads: situação e duplicidades",`<div class="tw"><table class="tb"><thead><tr><th></th><th>Indicador</th><th>Leads</th></tr></thead><tbody>`+
+  R("Leads de formulário captados",c.eventos,TT("Leads captados (formulários)",c.eventos,"","Cada envio de formulário é um evento, mesmo que seja da mesma pessoa."))+
+  R("Leads únicos (por telefone)",c.unicos,TT("Leads únicos",c.unicos,c.eventos?ofTxt(c.unicos,c.eventos,"envios"):"","Telefones diferentes entre os envios de formulário do mês."))+
+  R("Contatos duplicados",c.dup,TT("Contatos duplicados",c.dup,"","Envios cujo telefone já apareceu antes no mês."))+
+  R("Sem telefone válido",c.semTel,TT("Sem telefone válido",c.semTel,"","Envios sem telefone ou com telefone curto demais para comparar."))+
+  sit+`</tbody></table></div>`)}
+
+/* ---------- página do mês ---------- */
+function chips(){
+ if(!filtersOn())return"";
+ const c=(w,txt)=>`<span class="c">${esc(txt)} <button type="button" data-clear="${w}" aria-label="Remover filtro: ${esc(txt)}">✕</button></span>`;
+ return `<div class="chips"><b>Filtros:</b>${unit?c("unit","Unidade: "+unit):""}${fFono?c("fono","Fonoaudióloga: "+fonoName(fFono)):""}${fOrig?c("orig","Origem: "+OGL[fOrig]):""}<button type="button" class="all" data-clear="all">Limpar tudo</button><span>Leads, canais, qualidade, perfil e curva mostram sempre o mês todo.</span></div>`}
+const NOTES=`<details class="notes"><summary>Sobre os dados e limitações · Como ler este painel</summary><div class="nb">${NOTA}${WARN}<div class="card"><h3>Regras de contagem</h3><ul><li>Leads contam no mês em que chegaram; agendamentos, consultas e resultados contam no mês da consulta. Em teste e compras vêm da tabulação da clínica.</li><li>A taxa de comparecimento usa todos os agendamentos do mês como base: consultas ainda aguardando reduzem a taxa parcial do mês em andamento.</li><li>A curva soma pela data da consulta; agendamentos com consulta em outro mês não aparecem nela.</li><li>A variação dos cartões compara com o mês anterior; no mês em andamento, compara um mês parcial com um mês fechado.</li></ul></div></div></details>`;
+function monthPage(k){
+ const M=mo(k);let h=chips();
+ if(!hasData(k))h+=`<div class="msg"><b>${M.label} ${M.y}: ainda sem dados.</b> Os números aparecem sozinhos quando os leads forem lançados na aba "leads forms ${M.y}" e os agendamentos na aba "agendamentos ${M.y}" da planilha.</div>`;
+ h+=kpis(k);
+ h+=`<div class="row r3">${funnel(k)}${curveCard(k)}${origens(k)}</div>`;
+ h+=`<div class="row r3b">${unidades(k)}${situacaoPie(k)}${ranking(k)}</div>`;
+ h+=`<div class="row r3c bdg">${resultadoPie(k)}${canaisPie(k)}${qualidadePie(k)}</div>`;
+ h+=`<div class="row r2">${perfilCard(k)}${leadsCard(k)}</div>`;
+ h+=NOTES;
+ return `<div class="dash">${h}</div>`}
+
+/* ---------- comparativo do ano ---------- */
+function cmp(){
+ const now=new Date(),ms=monthsOf(year).filter(m=>hasData(m.k)).sort((x,y)=>x.mo-y.mo),cs=ms.map(m=>calc(m.k,true));
+ const open=m=>now.getFullYear()===m.y&&now.getMonth()===m.mo;
+ const pies=ms.map((m,i)=>{const c=cs[i],seg=statusSeg(c);return CARD(m.label+" "+m.y+(open(m)?" <small>(até hoje)</small>":""),c.ag?donut(seg.map(([n,key,v])=>({n,v,c:SC[key][1],t:SC[key][2],tip:TT(m.label+" · "+n,v,f1(pct(v,c.ag))+" ("+ofTxt(v,c.ag,"agendamentos")+")","")})),c.ag,f1(c.taxa),"comparecimento"):`<p class="empty">Sem agendamentos.</p>`)}).join("");
+ const L=[["Leads gerados pelo tráfego",c=>c.meta+c.form+c.goog],["Agendamentos",c=>c.ag],["Consultas realizadas",c=>c.comp],["Taxa de comparecimento",c=>f1(c.taxa)],["Aguardando",c=>c.pend],["Leads qualificados (%)",c=>f1(c.qual)],["Leads com audiometria",c=>c.sim],["Leads sem audiometria",c=>c.nao],["Respostas não informadas",c=>c.naoInfo],["Meta: conversas iniciadas",c=>c.meta],["Meta: leads de formulário",c=>c.form],["Google: ligações",c=>c.lig],["Google: conversões",c=>c.goog],["Leads únicos (formulários)",c=>c.unicos],["Contatos duplicados",c=>c.dup],["Site: leads de formulário",c=>c.hasEx?c.site:"—"],["Leads com intenção de compra",c=>c.hasEx?c.intencao:"—"],["Agendamentos feitos pelo SDR (todas as origens)",c=>c.hasEx?c.agFeitos:"—"],["Leads do mês agendados",c=>c.hasEx?c.agLeads:"—"]];
+ const isZ=v=>v===0||v==="0%"||v==="—";
+ const tb=`<div class="tw"><table class="tb"><thead><tr><th></th><th>Indicador</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr style="cursor:default"><td></td><td>${r[0]}</td>${cs.map(c=>{const v=r[1](c);return `<td class="${isZ(v)?"na":""}">${v}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="foot">Mês em andamento tem consultas aguardando, o que reduz a taxa parcial. O filtro de unidade não se aplica ao comparativo.</p>`;
+ return `<div class="dash"><div class="row r3c">${pies}</div>${CARD("Indicadores por mês",tb)}${NOTES}</div>`}
+
+/* Meses em lista suspensa (ordem do calendário) + comparativo do ano. Mês sem nenhum dado ainda aparece marcado. */
+function buildTabs(){
+ const ms=monthsOf(year).slice().sort((a,b)=>a.mo-b.mo);
+ $("#tabs").className="tabs dd";
+ $("#tabs").innerHTML=ms.length?`<select id="mes" class="yr mes" aria-label="Mês">${ms.map(M=>`<option value="${M.k}">${M.label}${D&&!hasData(M.k)?" (sem dados ainda)":""}</option>`).join("")}${ms.length>1?`<option value="cmp">Comparativo do ano</option>`:""}</select>`:"";
+ const sel=$("#mes");if(sel){sel.value=tab;sel.onchange=e=>{tab=e.target.value;render()}}}
 function render(){
  hideTip();
  const ms=monthsOf(year);
@@ -798,30 +652,35 @@ function render(){
  if(tab!=="cmp"&&!ms.some(m=>m.k===tab))tab=defTab(year);
  const sel=$("#mes");if(sel&&sel.value!==tab)sel.value=tab;
  $("#ctl").style.display=(tab==="cmp"||!ms.length)?"none":"flex";
+ $("#unit").classList.toggle("on",!!unit);
  if(!D)return;
- const a=$("#app");
- if(!ms.length){CV=null;a.innerHTML=`<div class="card"><h3>Sem dados para ${year}</h3><p class="mut">Ainda não há dados de ${year} na planilha. Os números aparecem aqui assim que os meses de ${year} forem lançados e incluídos na aba "Resumo público". Nenhum número de outro ano é reaproveitado.</p></div>`;return}
- if(tab==="cmp"){CV=null;a.innerHTML=`<section class="sec">${cmp()}${NOTA}${WARN}</section>`;return}
- const u=unit?D[tab].un.find(x=>x.nome===unit):null;
- a.innerHTML=`<section class="sec">${monthPage(tab,u)}</section>`;bindCurve()}
+ const a=$("#app");a.removeAttribute("aria-busy");a.classList.remove("fx");void a.offsetWidth;a.classList.add("fx");
+ const M=tab!=="cmp"&&mo(tab);$("#sub").textContent=tab==="cmp"?"Comparativo de "+year:"Leads, agendamentos e consultas · "+(M?M.label+" de "+M.y:year);
+ if(!ms.length){CV=null;a.innerHTML=`<div class="msg"><b>Sem dados para ${year}.</b> Os números aparecem aqui assim que os meses de ${year} forem lançados e incluídos na aba "Resumo público".</div>`;return}
+ if(tab==="cmp"){CV=null;a.innerHTML=cmp();return}
+ a.innerHTML=monthPage(tab);drawCurve()}
 
 $("#year").innerHTML=YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
 $("#year").value=year;
 $("#year").onchange=e=>{year=+e.target.value;tab=defTab(year);buildTabs();render()};
-$("#app").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&(e.target.dataset.unit||e.target.dataset.fono||e.target.dataset.orig)){e.preventDefault();e.target.click()}});
+$("#app").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&(e.target.dataset.unit!=null||e.target.dataset.fono!=null||e.target.dataset.orig!=null)){e.preventDefault();e.target.click()}});
 buildTabs();
 $("#unit").onchange=e=>{unit=e.target.value;render()};
 $("#rf").onclick=()=>load();
+/* No toque, o 1º toque numa barra/linha clicável mostra a dica; o 2º toque aplica o filtro. */
+let ARMED="";
 $("#app").addEventListener("click",e=>{
- const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;render();return}
- const c=e.target.closest("[data-clear]");if(c){const w=c.dataset.clear;if(w==="unit"||w==="all"){unit="";$("#unit").value=""}if(w==="fono"||w==="all")fFono="";if(w==="orig"||w==="all")fOrig="";render();return}
+ const c=e.target.closest("[data-clear]");if(c){const w=c.dataset.clear;if(w==="unit"||w==="all"){unit="";$("#unit").value=""}if(w==="fono"||w==="all")fFono="";if(w==="orig"||w==="all")fOrig="";ARMED="";render();return}
+ const r=e.target.closest("[data-range]");if(r){range=+r.dataset.range;drawCurve();$("#app").querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("on",+b.dataset.range===range));return}
+ const row=e.target.closest("[data-fono],[data-orig],[data-unit]");
+ if(row&&LASTPT==="touch"&&row.dataset.tip){const id=(row.dataset.fono!=null?"f:"+row.dataset.fono:row.dataset.orig!=null?"o:"+row.dataset.orig:"u:"+row.dataset.unit);if(ARMED!==id){ARMED=id;return}}
+ ARMED="";
  const f=e.target.closest("[data-fono]");if(f){fFono=fFono===f.dataset.fono?"":f.dataset.fono;render();return}
  const o=e.target.closest("[data-orig]");if(o){fOrig=fOrig===o.dataset.orig?"":o.dataset.orig;render();return}
- const r=e.target.closest("[data-range]");
- if(r){range=+r.dataset.range;render();return}
  const u=e.target.closest("[data-unit]");
  if(u){unit=unit===u.dataset.unit?"":u.dataset.unit;$("#unit").value=unit;render()}});
-
+let RW=window.innerWidth,RT=null;
+window.addEventListener("resize",()=>{clearTimeout(RT);RT=setTimeout(()=>{if(Math.abs(window.innerWidth-RW)>30&&D&&tab!=="cmp"){RW=window.innerWidth;drawCurve()}},200)});
 /* ---------- sincronização com a planilha ---------- */
 const SY={state:"loading",okAt:null,changedAt:null,mode:"",fails:0,sig:"",busy:false,timer:null,liveErr:false};
 const hhmm=d=>d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -860,4 +719,3 @@ window.addEventListener("online",()=>load());
 window.addEventListener("offline",()=>{SY.state="error";paintSync()});
 load();
 </script></body></html>
-
